@@ -1,4 +1,9 @@
+import { handleBusinessRequest } from "./features/business/http.server";
+import { handleCommunityRequest } from "./features/community/http.server";
+import { handleSeoRequest } from "./features/seo/http.server";
+import { seoConfiguration } from "./features/seo/config.server";
 import "./lib/error-capture";
+import { handleCmsRequest } from "./features/cms/http.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -31,7 +36,11 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
   return new Response(renderErrorPage(), {
     status: 500,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "X-Robots-Tag": "noindex, nofollow",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
@@ -47,14 +56,63 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const businessResponse = await handleBusinessRequest(request);
+      if (businessResponse) return businessResponse;
+      const communityResponse = await handleCommunityRequest(request);
+      if (communityResponse) return communityResponse;
+      const cmsResponse = await handleCmsRequest(request);
+      if (cmsResponse) return cmsResponse;
+      const seoResponse = await handleSeoRequest(request);
+      if (seoResponse) return seoResponse;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const result = await normalizeCatastrophicSsrResponse(response);
+      const responseHeaders = new Headers(result.headers);
+      if (!seoConfiguration().indexingEnabled || result.status >= 400)
+        responseHeaders.set("X-Robots-Tag", "noindex, follow");
+      const normalized = new Response(result.body, {
+        status: result.status,
+        headers: responseHeaders,
+      });
+      if (["/admin", "/admin/"].includes(new URL(request.url).pathname)) {
+        const headers = new Headers(normalized.headers);
+        headers.set("Cache-Control", "no-store, private");
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+        headers.set("X-Frame-Options", "DENY");
+        headers.set("Referrer-Policy", "same-origin");
+        return new Response(normalized.body, { status: normalized.status, headers });
+      }
+      const path = new URL(request.url).pathname;
+      if (
+        path === "/" ||
+        path.startsWith("/articulos") ||
+        path.startsWith("/secciones/") ||
+        path.startsWith("/vehiculos") ||
+        [
+          "/buscar",
+          "/comparador",
+          "/calculadoras",
+          "/zona-ia",
+          "/comunidad",
+          "/comercial",
+          "/privacidad",
+        ].includes(path)
+      ) {
+        const headers = new Headers(normalized.headers);
+        headers.set("Cache-Control", "no-store");
+        return new Response(normalized.body, { status: normalized.status, headers });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
         status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "X-Robots-Tag": "noindex, nofollow",
+          "Cache-Control": "no-store",
+        },
       });
     }
   },

@@ -1,0 +1,4 @@
+# Example only. Install in staging after configuring the private service environment.
+# Node 24; CMS_DATABASE_URL, APP_ENV and RSS_ALLOWED_HOSTS come from the service secret manager.
+# Do not paste credentials into this file. No automatic generation or quality bypass.
+* * * * * cd /srv/zona-de-autos && /usr/bin/node scripts/operations-tick.mjs

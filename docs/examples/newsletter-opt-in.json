@@ -1,0 +1,19 @@
+{
+  "stage": "contract_only_not_configured",
+  "exampleRequestNotSent": {
+    "email": "lector@example.test",
+    "consent": true,
+    "consentVersion": "newsletter-v1"
+  },
+  "currentResponse": {
+    "status": 503,
+    "error": "NEWSLETTER_NOT_CONFIGURED"
+  },
+  "activationRequirements": [
+    "Proveedor y remitente autorizados",
+    "Responsable, aviso de privacidad y retención definidos",
+    "Confirmación doble con token firmado y expiración",
+    "Baja sencilla en cada envío y eliminación de datos",
+    "Cola idempotente, límites y webhooks verificados"
+  ]
+}

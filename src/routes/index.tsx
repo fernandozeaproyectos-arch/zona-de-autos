@@ -1,19 +1,14 @@
+import { homeHead } from "@/features/seo/head";
+import { EditorialHome } from "@/components/site/editorial-home";
+import { getHomepage } from "@/features/magazine/functions";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Zona de Autos" },
-      { name: "description", content: "Zona de Autos" },
-      { property: "og:title", content: "Zona de Autos" },
-      { property: "og:description", content: "Zona de Autos" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: () => getHomepage(),
+  head: ({ loaderData }) => homeHead(loaderData, loaderData?.seoContext),
   component: Index,
 });
 
 function Index() {
-  return <div className="min-h-screen bg-background" />;
+  return <EditorialHome data={Route.useLoaderData()} />;
 }

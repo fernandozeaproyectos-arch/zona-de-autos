@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "label": "Propuesta original de ZonaDeAutos para revisión editorial",
+    "license": "Redacción original preparada para este proyecto; no copia un diccionario externo",
+    "authorizationNote": "Material inicial propuesto por el asistente para revisión humana; no constituye validación de una fuente externa."
+  },
+  "terms": [
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "distancia entre ejes",
+      "definition": "Distancia entre los centros de los ejes delantero y trasero de un vehículo.",
+      "category": "automotive",
+      "examples": ["Distinguir distancia entre ejes de longitud total."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "par motor",
+      "definition": "Magnitud que describe el efecto de giro transmitido por un motor; no equivale a potencia.",
+      "category": "mechanics",
+      "examples": ["Conservar la denominación par motor y la unidad declarada por la fuente."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "voladizo",
+      "definition": "Parte de la longitud del vehículo comprendida entre un eje y el extremo correspondiente de la carrocería.",
+      "category": "design",
+      "examples": ["Distinguir voladizo delantero y trasero al describir proporciones."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "frenada regenerativa",
+      "definition": "Proceso que recupera parte de la energía cinética durante la deceleración y la transforma en energía eléctrica.",
+      "category": "electrification",
+      "examples": ["Explicar el proceso sin equipararlo a una fuente ilimitada de energía."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "actualización remota",
+      "definition": "Distribución de una actualización de software a través de una conexión de comunicaciones; sus condiciones dependen del sistema.",
+      "category": "technology",
+      "examples": ["Especificar qué sistema se actualiza y qué condiciones exige el fabricante."]
+    },
+    {
+      "meaning": "contrast",
+      "synonyms": [
+        {
+          "term": "no obstante",
+          "meaning": "contrast",
+          "contexts": ["general", "comparison", "contrast"],
+          "forbiddenContexts": ["cause", "quote", "safety"],
+          "explanation": "Puede conservar un contraste en estos contextos; revisar siempre el matiz de la oración."
+        }
+      ],
+      "forbiddenContexts": [],
+      "technicalLevel": "basic",
+      "region": "MX",
+      "protected": false,
+      "lemma": "sin embargo",
+      "definition": "Conector que introduce contraste respecto a lo anterior, sin afirmar una relación causal.",
+      "category": "connectors",
+      "examples": ["es pequeño; sin embargo, ofrece espacio."]
+    },
+    {
+      "meaning": "attribution_neutral",
+      "synonyms": [
+        {
+          "term": "indicó",
+          "meaning": "attribution_neutral",
+          "contexts": ["attribution"],
+          "forbiddenContexts": ["quote", "litigation", "recall"],
+          "explanation": "Solo como orientación en atribución neutral revisada, sin convertir una declaración en confirmación."
+        }
+      ],
+      "forbiddenContexts": [],
+      "technicalLevel": "basic",
+      "region": "MX",
+      "protected": false,
+      "lemma": "dijo",
+      "definition": "Verbo de atribución que informa un acto de habla; no demuestra la verdad del contenido atribuido.",
+      "category": "attribution",
+      "examples": ["Atribuir expresamente la declaración y distinguirla de un hecho verificado."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "pirámide invertida",
+      "definition": "Estructura informativa que presenta primero el dato central y desarrolla después antecedentes y contexto.",
+      "category": "narrative",
+      "examples": [
+        "Ordenar información propia desde la evidencia principal hacia sus antecedentes."
+      ]
+    },
+    {
+      "meaning": "vehicle_generic",
+      "synonyms": [
+        {
+          "term": "auto",
+          "meaning": "vehicle_generic",
+          "contexts": ["general", "comparison"],
+          "forbiddenContexts": ["quote", "specification"],
+          "explanation": "Solo si el referente es un automóvil; no cambiar nombres, citas ni acepciones distintas."
+        }
+      ],
+      "forbiddenContexts": ["carro de combate", "carro de supermercado"],
+      "technicalLevel": "basic",
+      "region": "MX",
+      "protected": false,
+      "lemma": "carro",
+      "definition": "En determinados usos mexicanos, denominación coloquial de un automóvil; no se aplica a cualquier objeto con ruedas.",
+      "category": "mexican",
+      "examples": ["En lenguaje general, aclarar primero que el referente es un automóvil."]
+    },
+    {
+      "meaning": "other",
+      "synonyms": [],
+      "forbiddenContexts": [],
+      "technicalLevel": "intermediate",
+      "region": "MX",
+      "protected": true,
+      "lemma": "revolucionario",
+      "definition": "Calificativo promocional que debe evitarse como voz del medio si carece de sustento; una cita literal conserva su atribución.",
+      "category": "prohibited",
+      "examples": ["Explicar el cambio concreto y evitar calificativos sin sustento."]
+    }
+  ]
+}

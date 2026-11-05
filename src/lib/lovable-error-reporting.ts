@@ -1,3 +1,4 @@
+import { diagnosticSummary, diagnosticStack, diagnosticRoute } from "./safe-diagnostics";
 type LovableErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
   handled?: boolean;
@@ -26,45 +27,24 @@ declare global {
 
 export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  const safe = new Error(diagnosticSummary(error));
+  safe.name = error instanceof Error ? diagnosticSummary(error).split(" ")[0]! : "Error";
+  safe.stack = diagnosticStack(error);
+  const route = diagnosticRoute(window.location.pathname);
   window.__lovableEvents?.captureException?.(
-    error,
+    safe,
     {
       source: "react_error_boundary",
-      route: window.location.pathname,
-      ...context,
+      route,
+      ...(context["boundary"] === "tanstack_root_error_component"
+        ? { boundary: "tanstack_root_error_component" }
+        : {}),
     },
-    {
-      mechanism: "react_error_boundary",
-      handled: false,
-      severity: "error",
-    },
+    { mechanism: "react_error_boundary", handled: false, severity: "error" },
   );
-  // Prod React does not rethrow boundary-caught errors to window.onerror, so the
-  // editor's telemetry never sees them. Forward to lovable.js's reporting hook,
-  // which is present only inside the editor preview.
-  const stack = error instanceof Error ? error.stack : undefined;
   window.__lovableReportRuntimeError?.({
-    message: describeThrown(error),
-    ...(stack !== undefined && { stack }),
-    filename: window.location.pathname,
+    message: diagnosticSummary(error),
+    stack: diagnosticStack(error),
+    filename: route,
   });
-}
-
-const MAX_SERIALIZED_LENGTH = 2000;
-
-// Loaders and server fns throw raw Responses and plain objects (a Supabase
-// `{ message, code, details }`), which String() reduces to "[object ...]".
-function describeThrown(error: unknown): string {
-  if (error instanceof Response) {
-    return `Response ${error.status}${error.url ? ` at ${error.url}` : ""}`;
-  }
-  if (error instanceof Error) return error.message;
-  if (typeof error === "string") return error;
-  const { message } = (error ?? {}) as { message?: unknown };
-  if (typeof message === "string" && message.length > 0) return message;
-  try {
-    return JSON.stringify(error)?.slice(0, MAX_SERIALIZED_LENGTH) ?? String(error);
-  } catch {
-    return String(error);
-  }
 }

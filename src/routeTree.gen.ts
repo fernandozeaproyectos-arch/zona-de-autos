@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as CalculadorasRouteImport } from './routes/calculadoras'
+import { Route as ComercialRouteImport } from './routes/comercial'
+import { Route as ComparadorRouteImport } from './routes/comparador'
+import { Route as ComunidadRouteImport } from './routes/comunidad'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as ZonaIaRouteImport } from './routes/zona-ia'
+import { Route as ArticulosIndexRouteImport } from './routes/articulos.index'
+import { Route as ArticulosSlugRouteImport } from './routes/articulos.$slug'
+import { Route as SeccionesSlugRouteImport } from './routes/secciones.$slug'
+import { Route as VehiculosIndexRouteImport } from './routes/vehiculos.index'
+import { Route as VehiculosIdRouteImport } from './routes/vehiculos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscarRoute = BuscarRouteImport.update({
+  id: '/buscar',
+  path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculadorasRoute = CalculadorasRouteImport.update({
+  id: '/calculadoras',
+  path: '/calculadoras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComercialRoute = ComercialRouteImport.update({
+  id: '/comercial',
+  path: '/comercial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparadorRoute = ComparadorRouteImport.update({
+  id: '/comparador',
+  path: '/comparador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComunidadRoute = ComunidadRouteImport.update({
+  id: '/comunidad',
+  path: '/comunidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZonaIaRoute = ZonaIaRouteImport.update({
+  id: '/zona-ia',
+  path: '/zona-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticulosIndexRoute = ArticulosIndexRouteImport.update({
+  id: '/articulos/',
+  path: '/articulos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticulosSlugRoute = ArticulosSlugRouteImport.update({
+  id: '/articulos/$slug',
+  path: '/articulos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeccionesSlugRoute = SeccionesSlugRouteImport.update({
+  id: '/secciones/$slug',
+  path: '/secciones/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VehiculosIndexRoute = VehiculosIndexRouteImport.update({
+  id: '/vehiculos/',
+  path: '/vehiculos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VehiculosIdRoute = VehiculosIdRouteImport.update({
+  id: '/vehiculos/$id',
+  path: '/vehiculos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/buscar': typeof BuscarRoute
+  '/calculadoras': typeof CalculadorasRoute
+  '/comercial': typeof ComercialRoute
+  '/comparador': typeof ComparadorRoute
+  '/comunidad': typeof ComunidadRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/zona-ia': typeof ZonaIaRoute
+  '/articulos/$slug': typeof ArticulosSlugRoute
+  '/secciones/$slug': typeof SeccionesSlugRoute
+  '/vehiculos/$id': typeof VehiculosIdRoute
+  '/articulos/': typeof ArticulosIndexRoute
+  '/vehiculos/': typeof VehiculosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/buscar': typeof BuscarRoute
+  '/calculadoras': typeof CalculadorasRoute
+  '/comercial': typeof ComercialRoute
+  '/comparador': typeof ComparadorRoute
+  '/comunidad': typeof ComunidadRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/zona-ia': typeof ZonaIaRoute
+  '/articulos/$slug': typeof ArticulosSlugRoute
+  '/secciones/$slug': typeof SeccionesSlugRoute
+  '/vehiculos/$id': typeof VehiculosIdRoute
+  '/articulos': typeof ArticulosIndexRoute
+  '/vehiculos': typeof VehiculosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/buscar': typeof BuscarRoute
+  '/calculadoras': typeof CalculadorasRoute
+  '/comercial': typeof ComercialRoute
+  '/comparador': typeof ComparadorRoute
+  '/comunidad': typeof ComunidadRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/zona-ia': typeof ZonaIaRoute
+  '/articulos/$slug': typeof ArticulosSlugRoute
+  '/secciones/$slug': typeof SeccionesSlugRoute
+  '/vehiculos/$id': typeof VehiculosIdRoute
+  '/articulos/': typeof ArticulosIndexRoute
+  '/vehiculos/': typeof VehiculosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/buscar'
+    | '/calculadoras'
+    | '/comercial'
+    | '/comparador'
+    | '/comunidad'
+    | '/privacidad'
+    | '/zona-ia'
+    | '/articulos/$slug'
+    | '/secciones/$slug'
+    | '/vehiculos/$id'
+    | '/articulos/'
+    | '/vehiculos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/buscar'
+    | '/calculadoras'
+    | '/comercial'
+    | '/comparador'
+    | '/comunidad'
+    | '/privacidad'
+    | '/zona-ia'
+    | '/articulos/$slug'
+    | '/secciones/$slug'
+    | '/vehiculos/$id'
+    | '/articulos'
+    | '/vehiculos'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/buscar'
+    | '/calculadoras'
+    | '/comercial'
+    | '/comparador'
+    | '/comunidad'
+    | '/privacidad'
+    | '/zona-ia'
+    | '/articulos/$slug'
+    | '/secciones/$slug'
+    | '/vehiculos/$id'
+    | '/articulos/'
+    | '/vehiculos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  BuscarRoute: typeof BuscarRoute
+  CalculadorasRoute: typeof CalculadorasRoute
+  ComercialRoute: typeof ComercialRoute
+  ComparadorRoute: typeof ComparadorRoute
+  ComunidadRoute: typeof ComunidadRoute
+  PrivacidadRoute: typeof PrivacidadRoute
+  ZonaIaRoute: typeof ZonaIaRoute
+  ArticulosSlugRoute: typeof ArticulosSlugRoute
+  SeccionesSlugRoute: typeof SeccionesSlugRoute
+  VehiculosIdRoute: typeof VehiculosIdRoute
+  ArticulosIndexRoute: typeof ArticulosIndexRoute
+  VehiculosIndexRoute: typeof VehiculosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buscar': {
+      id: '/buscar'
+      path: '/buscar'
+      fullPath: '/buscar'
+      preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculadoras': {
+      id: '/calculadoras'
+      path: '/calculadoras'
+      fullPath: '/calculadoras'
+      preLoaderRoute: typeof CalculadorasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comercial': {
+      id: '/comercial'
+      path: '/comercial'
+      fullPath: '/comercial'
+      preLoaderRoute: typeof ComercialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparador': {
+      id: '/comparador'
+      path: '/comparador'
+      fullPath: '/comparador'
+      preLoaderRoute: typeof ComparadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comunidad': {
+      id: '/comunidad'
+      path: '/comunidad'
+      fullPath: '/comunidad'
+      preLoaderRoute: typeof ComunidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zona-ia': {
+      id: '/zona-ia'
+      path: '/zona-ia'
+      fullPath: '/zona-ia'
+      preLoaderRoute: typeof ZonaIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articulos/': {
+      id: '/articulos/'
+      path: '/articulos'
+      fullPath: '/articulos/'
+      preLoaderRoute: typeof ArticulosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articulos/$slug': {
+      id: '/articulos/$slug'
+      path: '/articulos/$slug'
+      fullPath: '/articulos/$slug'
+      preLoaderRoute: typeof ArticulosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secciones/$slug': {
+      id: '/secciones/$slug'
+      path: '/secciones/$slug'
+      fullPath: '/secciones/$slug'
+      preLoaderRoute: typeof SeccionesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vehiculos/': {
+      id: '/vehiculos/'
+      path: '/vehiculos'
+      fullPath: '/vehiculos/'
+      preLoaderRoute: typeof VehiculosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vehiculos/$id': {
+      id: '/vehiculos/$id'
+      path: '/vehiculos/$id'
+      fullPath: '/vehiculos/$id'
+      preLoaderRoute: typeof VehiculosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  BuscarRoute: BuscarRoute,
+  CalculadorasRoute: CalculadorasRoute,
+  ComercialRoute: ComercialRoute,
+  ComparadorRoute: ComparadorRoute,
+  ComunidadRoute: ComunidadRoute,
+  PrivacidadRoute: PrivacidadRoute,
+  ZonaIaRoute: ZonaIaRoute,
+  ArticulosSlugRoute: ArticulosSlugRoute,
+  SeccionesSlugRoute: SeccionesSlugRoute,
+  VehiculosIdRoute: VehiculosIdRoute,
+  ArticulosIndexRoute: ArticulosIndexRoute,
+  VehiculosIndexRoute: VehiculosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
