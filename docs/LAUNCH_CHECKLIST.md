@@ -33,3 +33,5 @@ Fecha: 2026-11-05, America/Bogota. **Decisión actual: NO-GO.** Hay evidencia lo
 Registrar por separado: SHA/artefacto revisado, rama/destino, entorno, acciones permitidas, ventana Bogotá/UTC, estado de backup/restore, responsable y rollback. La aprobación de enviar nombres/versiones a registry.npmjs.org no cubre push a main, provisión de BD, pagos, cambios destructivos o producción.
 
 Una autorización de sincronización de código con Lovable no convierte una base local en BD de nube ni autoriza activar recopilación de datos. Si siguen bloqueos, puede revisarse código/preview restringido; no anunciar lanzamiento productivo o cumplimiento completo.
+
+Actualización 2026-11-05: subida de la rama de revisión autorizada y verificada en GitHub. La autorización no incluye merge en main, despliegue, conexión de BD alojada o activaciones productivas; esos puntos siguen pendientes.

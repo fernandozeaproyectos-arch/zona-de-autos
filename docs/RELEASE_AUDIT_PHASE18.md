@@ -92,3 +92,9 @@ Para límites, operación y recuperación: [runbook](RUNBOOK.md), [checklist](LA
 Se creó la rama local `release/phase18-review-20261105` y se versionaron las fases acumuladas. Se integró por merge, sin reescribir historia, el main remoto `9a88577` de logo/favicon. El SHA vigente se registra en `release-manifest.json` y `git log`; no se incrusta un SHA autorreferente en este documento. El árbol de trabajo se entrega limpio tras revisión.
 
 No se ha hecho push: GitHub y el main que consulta Lovable no cambian por un commit local. La entrega puede subirse primero como rama de revisión, manteniendo main/producción intactos; para que Lovable la muestre hay que seleccionar esa rama si la configuración lo permite, o aprobar su posterior merge en la rama conectada. La conexión de PostgreSQL alojado continúa pendiente, sin copiar credenciales locales.
+
+## Sincronización autorizada · 2026-11-05
+
+El usuario autorizó expresamente subir la rama de revisión, manteniendo main/producción intactos. Se ejecutó `git push --set-upstream origin HEAD:refs/heads/release/phase18-review-20261105` y se verificó mediante ls-remote: candidato inicial `c572afe`, main sin cambios `9a88577`. La rama ya existe en GitHub; el texto anterior de entrega exclusivamente local describe el estado previo a esta autorización.
+
+Para previsualizar en Lovable debe seleccionarse `release/phase18-review-20261105` en Git → Branch, si su configuración permite cambiar de rama. No se ha fusionado en main, desplegado producción, configurado BD alojada ni activado proveedores. Las advertencias de lanzamiento y el NO-GO productivo permanecen vigentes.
