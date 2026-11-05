@@ -97,3 +97,5 @@ Inspección inicial Git/AGENTS/docs/CMS/QA/patrocinios/privacidad/CI. Skill clou
 ## 2026-11-05 · fase 18
 
 Inspección README/AGENTS/docs/Git y pruebas completas. Fases anteriores locales en work, main remoto solo logo/favicon; sin push automático. F18-01 confirmado con canary y corregido manteniendo hooks. Auditoría npm inicialmente rechazada; se solicitó y obtuvo autorización específica antes de consultar, sin código/credenciales. Parches compatibles eliminan aviso crítico; Zod alto/minimatch moderado permanecen. Restore pg_dump/pg_restore 73 tablas/cola/pausa/publicación única, rollback de configuración/artefacto y worker compilado local probados. Sin migraciones nuevas, despliegue, cuentas o servicios productivos. [Archivos/comandos/resultados/NO-GO](RELEASE_AUDIT_PHASE18.md).
+
+Entrega de fase 18: candidato versionado localmente en rama de revisión, integrando main remoto por merge normal y conservando logo/favicon. No hay push ni despliegue; SHA/artefactos en manifest externo, árbol final verificado y autorización de sincronización pendiente.

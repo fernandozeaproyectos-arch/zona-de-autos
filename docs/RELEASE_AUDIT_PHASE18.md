@@ -86,3 +86,9 @@ No hay migraciones nuevas ni cambios de publicación, fórmulas, roles, CMS o sc
 - Debe aprobarse presupuesto/proveedor antes de activar nuevas cuentas o servicios. No se consume crédito de Lovable para generar cambios.
 
 Para límites, operación y recuperación: [runbook](RUNBOOK.md), [checklist](LAUNCH_CHECKLIST.md), [variables](ENVIRONMENT_VARIABLES.md), [backups](BACKUP_RECOVERY.md), [monitoreo](MONITORING.md).
+
+## Entrega local preparada y sincronización pendiente
+
+Se creó la rama local `release/phase18-review-20261105` y se versionaron las fases acumuladas. Se integró por merge, sin reescribir historia, el main remoto `9a88577` de logo/favicon. El SHA vigente se registra en `release-manifest.json` y `git log`; no se incrusta un SHA autorreferente en este documento. El árbol de trabajo se entrega limpio tras revisión.
+
+No se ha hecho push: GitHub y el main que consulta Lovable no cambian por un commit local. La entrega puede subirse primero como rama de revisión, manteniendo main/producción intactos; para que Lovable la muestre hay que seleccionar esa rama si la configuración lo permite, o aprobar su posterior merge en la rama conectada. La conexión de PostgreSQL alojado continúa pendiente, sin copiar credenciales locales.

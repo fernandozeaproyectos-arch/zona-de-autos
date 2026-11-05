@@ -16,7 +16,8 @@ Fecha: 2026-11-05, America/Bogota. **Decisión actual: NO-GO.** Hay evidencia lo
 ## Bloqueos pendientes (no marcar por inferencia)
 
 - [ ] Resolver o evaluar con mitigación validada el aviso **alto de Zod 3** y moderado de minimatch. Sin cero crítico conocido no se presume cero vulnerabilidades. No se forzaron saltos mayores de validación/globbing.
-- [ ] Release versionada y revisión del diff contra main; autorización específica para subir/fusionar en rama conectada a Lovable. El trabajo local no se ha enviado automáticamente.
+- [x] Candidato local versionado en `release/phase18-review-20261105`, con merge que conserva logo/favicon de main.
+- [ ] Autorización específica para subir/fusionar en rama conectada a Lovable. El trabajo local no se ha enviado automáticamente.
 - [ ] Destino real de staging/hosting, runtime y conexión PostgreSQL/TLS/secrets comprobados; no se eligió/migró proveedor.
 - [ ] Datos/fuentes/licencias autorizados y contenido editorial real. No lanzar un medio con noticias de ejemplo o vacíos como si ya estuviera operativo.
 - [ ] Backups gestionados/PITR/cifrado/IAM/medios y restauración con datos/volumen reales; artefacto anterior aprobado y rollback de proveedor. El ensayo local no los sustituye.
