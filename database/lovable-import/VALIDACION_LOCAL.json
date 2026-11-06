@@ -1,0 +1,18 @@
+{
+  "scope": "Disposable local PostgreSQL only; no cloud/production connection",
+  "checks": [
+    "Fresh import matches original columns, constraints, indexes, triggers, functions and 16 checksums",
+    "73 tables have RLS; original seed counts preserved; no users/articles/feeds; operations, community and analytics paused",
+    "Real CMS bootstrap/login, draft persistence/edit, role denial, human review/publication and immutable history work with RLS",
+    "Reimport and original migration runner preserve all records, operator configuration and unrelated provider table",
+    "Unprivileged role cannot read private rows or insert CMS users; PUBLIC/anon/authenticated have no table grants",
+    "Changed checksums and unknown future migrations are refused without modifying existing articles",
+    "Pre-existing application tables without a ledger are refused transactionally; existing data survives",
+    "Mid-import SQL failure rolls back earlier migrations; an empty existing ledger still receives safe initial pauses"
+  ],
+  "tableCount": 73,
+  "migrationCount": 16,
+  "importSha256": "4adfd68313042d72ae14e887eb5e1c8f30c9925b5c962b98e89b402d7adb614f",
+  "postgresql": "18.6",
+  "result": "passed"
+}

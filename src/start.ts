@@ -25,7 +25,19 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Attaching an optional Cloud session must not make public pages depend on an
+// unconfigured provider. Protected services still enforce their own server auth.
+const supabaseConfigured =
+  Boolean(
+    import.meta.env["VITE_SUPABASE_URL"] ||
+    (typeof process !== "undefined" && process.env["SUPABASE_URL"]),
+  ) &&
+  Boolean(
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    (typeof process !== "undefined" && process.env["SUPABASE_PUBLISHABLE_KEY"]),
+  );
+
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: supabaseConfigured ? [attachSupabaseAuth] : [],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

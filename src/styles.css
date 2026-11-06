@@ -145,9 +145,10 @@
   }
 }
 
-/* Editorial identity: sRGB equivalents #111/#fff/#b91c1c, #555; dark #111/#f5f5f5/#f87171. */
+/* Editorial Premium: warm paper, ink and a restrained red accent. System fonts only. */
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.988 0.003 85);
+  --font-editorial: Georgia, "Times New Roman", serif;
   --foreground: oklch(0.178 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.178 0 0);
@@ -207,7 +208,7 @@ body {
   text-underline-offset: 5px;
 }
 .site-container {
-  width: min(1280px, calc(100% - 96px));
+  width: min(1240px, calc(100% - 96px));
   margin-inline: auto;
 }
 .site-topline {

@@ -132,3 +132,7 @@ PUBLIC revocado, índices de expiración/encuestas y trigger de definición inmu
 | business_leads     | Consulta privada, snapshot de consentimiento/aviso, hashes de idempotencia/borrado y expiración |
 
 FK/checks/índices y PUBLIC revocado; CHECK impide habilitar recepción sin responsable/contacto/aviso. Cero semillas salvo configuración inicial. `affiliate` opcional en JSONB de revisiones CMS, no reescribe versiones antiguas. No columnas de query/URL completa/IP/referrer/PII en eventos ni join de contactos con analítica. Limpieza explícita de sesiones/eventos 30 días, contadores dos días y contactos según aviso. [Detalle/rollback](MONETIZATION_PHASE17.md).
+
+## Entrega acumulada para Lovable · 2026-11-05
+
+[Paquete y validación de entrega](DATABASE_HANDOFF_LOVABLE.md): SQL importable con las 16 migraciones reales y sus checksums, 73 tablas incluyendo ledger, sin cuentas/contenido de prueba. Añade RLS/revocaciones para impedir acceso directo del navegador y pausas seguras en primera instalación; la conexión privada del servidor debe ser propietaria o tener BYPASSRLS y permisos. No sustituye autenticación, hosting ni proveedores. No se aplicó a ninguna base remota.

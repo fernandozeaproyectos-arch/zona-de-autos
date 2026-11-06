@@ -124,6 +124,11 @@ if (process.argv.includes("--serve")) {
       await new Promise((r) => setTimeout(r, 100));
     }
     assert.ok(ready);
+    assert.equal(
+      (await fetch(base + "/")).status,
+      200,
+      "Public homepage must render without optional Supabase configuration",
+    );
     assert.equal((await fetch(base + "/api/cms/session")).status, 401);
     assert.match(await (await fetch(base + "/robots.txt")).text(), /Disallow: \//);
     const require = createRequire(import.meta.url),

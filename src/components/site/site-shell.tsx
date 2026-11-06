@@ -2,6 +2,7 @@ import { AnalyticsTracker } from "./business-widgets";
 import { ArrowUp, ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { editorialAreas } from "@/features/navigation/areas";
+import "./editorial-premium.css";
 
 export function Arrow() {
   return <ArrowUpRight aria-hidden="true" size={18} />;
@@ -9,16 +10,21 @@ export function Arrow() {
 
 export function Brand() {
   const [imageFailed, setImageFailed] = useState(false);
+  const [imageReady, setImageReady] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const image = imageRef.current;
-    if (image?.complete && image.naturalWidth === 0) setImageFailed(true);
+    if (image?.complete) {
+      if (image.naturalWidth === 0) setImageFailed(true);
+      else setImageReady(true);
+    }
   }, []);
   return (
     <a className="site-brand" href="/" aria-label="Zona de Autos, inicio">
-      {imageFailed ? (
-        <span className="brand-fallback">ZonaDeAutos.com</span>
-      ) : (
+      <span className="brand-fallback" hidden={imageReady && !imageFailed}>
+        ZonaDeAutos.com
+      </span>
+      {!imageFailed && (
         <img
           ref={imageRef}
           src="https://zona-de-autos.lovable.app/__l5e/assets-v1/fbc0a6f2-d540-4ae8-bfb6-b8eb0742f60e/logo-zona-de-autos.jpg"
@@ -26,6 +32,8 @@ export function Brand() {
           width={1600}
           height={533}
           decoding="async"
+          style={{ opacity: imageReady ? 1 : 0 }}
+          onLoad={() => setImageReady(true)}
           onError={() => setImageFailed(true)}
         />
       )}
@@ -91,6 +99,10 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
       <header className="site-header">
         <div className="site-container header-main">
           <Brand />
+          <p className="masthead-signature">
+            <span>REVISTA AUTOMOTRIZ</span>
+            El placer de entender el automóvil.
+          </p>
           <div className="header-actions">
             <a className="search-shortcut" href="/buscar">
               Buscar <Search aria-hidden="true" size={18} />

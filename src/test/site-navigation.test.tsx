@@ -56,6 +56,20 @@ describe("Site navigation", () => {
     expect(screen.getByText("ZonaDeAutos.com")).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
   });
+  it("keeps readable branding while the official image is pending and after a load failure", () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
+    const { container } = render(<Brand />);
+    const fallback = screen.getByText("ZonaDeAutos.com");
+    const image = container.querySelector("img")!;
+    expect(fallback).not.toHaveAttribute("hidden");
+    expect(image).toHaveStyle({ opacity: "0" });
+    fireEvent.load(image);
+    expect(fallback).toHaveAttribute("hidden");
+    expect(image).toHaveStyle({ opacity: "1" });
+    fireEvent.error(image);
+    expect(container.querySelector("img")).toBeNull();
+    expect(fallback).not.toHaveAttribute("hidden");
+  });
   it("persists theme and works without writable storage", () => {
     render(<EditorialHome />);
     fireEvent.click(screen.getByRole("button", { name: "Modo oscuro" }));

@@ -1,5 +1,6 @@
 import { AdSlot } from "./business-widgets";
 import { useState, type FormEvent } from "react";
+import { BookOpen, Calculator, Compass, Scale } from "lucide-react";
 import { editorialAreas, searchAreas } from "@/features/navigation/areas";
 import { emptyHomepage, type HomepageData } from "@/features/magazine/model";
 import { MagazineHero, MagazineModule } from "./magazine-modules";
@@ -18,6 +19,43 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
     <SiteShell home>
       <main id="contenido" tabIndex={-1}>
         <MagazineHero section={data.sections.find((section) => section.module.id === "hero")} />
+        <nav className="premium-shortcuts site-container" aria-label="Explora y decide">
+          {[
+            {
+              href: "/articulos",
+              title: "La revista",
+              description: "Lecturas con perspectiva",
+              icon: BookOpen,
+            },
+            {
+              href: "/vehiculos",
+              title: "Marcas y modelos",
+              description: "El automóvil, al detalle",
+              icon: Compass,
+            },
+            {
+              href: "/comparador",
+              title: "Comparar",
+              description: "Diferencias que importan",
+              icon: Scale,
+            },
+            {
+              href: "/calculadoras",
+              title: "Calcular",
+              description: "Números para tu decisión",
+              icon: Calculator,
+            },
+          ].map(({ href, title, description, icon: Icon }) => (
+            <a key={href} href={href}>
+              <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+              <span>
+                <strong>{title}</strong>
+                <span>{description}</span>
+              </span>
+              <Arrow />
+            </a>
+          ))}
+        </nav>
         <AdSlot slot="home-banner" />
         {data.status === "unavailable" && (
           <p className="site-container publication-notice" role="status">

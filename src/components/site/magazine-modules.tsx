@@ -1,6 +1,6 @@
 import { ResponsiveImage } from "@/components/content/responsive-image";
 import { PlaySquare } from "lucide-react";
-import { articleUrl, type HomeSection } from "@/features/magazine/model";
+import { articleUrl, publicationDate, type HomeSection } from "@/features/magazine/model";
 import { ArticleCard } from "./article-card";
 import { Arrow } from "./site-shell";
 const moreLinks: Record<string, string> = {
@@ -94,7 +94,7 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
     );
   return (
     <section
-      className={`hero site-container ${article ? "magazine-hero-published" : ""}`}
+      className={`hero site-container ${article ? "magazine-hero-published" : "premium-introduction"}`}
       aria-labelledby="hero-title"
     >
       <div className="hero-copy">
@@ -102,7 +102,7 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
           <span className="red-rule" />
           {article
             ? section.module.title.toLocaleUpperCase("es")
-            : "EL PUNTO DE ENCUENTRO DE TU PASIÓN"}
+            : "LA REVISTA PARA QUIENES VIVEN EL AUTOMÓVIL"}
         </div>
         {article?.format === "patrocinado" && (
           <p className="sponsored-label">Contenido patrocinado · {article.sponsor?.name}</p>
@@ -112,11 +112,9 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
             <a href={articleUrl(article.slug)}>{article.title}</a>
           ) : (
             <>
-              Más que autos.
+              El automóvil,
               <br />
-              <span>Una forma de ver</span>
-              <br />
-              el mundo.
+              <span>con perspectiva.</span>
             </>
           )}
         </h1>
@@ -126,8 +124,8 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
               article.excerpt
             ) : (
               <>
-                Diseño que emociona. Tecnología que transforma.
-                <br className="desktop-break" /> Historias que merecen el viaje.
+                Actualidad, análisis, tecnología y cultura del motor.
+                <br className="desktop-break" /> Una mirada que va más allá del volante.
               </>
             )}
           </p>
@@ -135,10 +133,35 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
             {article ? "Leer artículo" : "Explora tu zona"} <Arrow />
           </a>
         </div>
+        {article && (
+          <p className="hero-byline">
+            Por <strong>{article.author.name}</strong>
+            <span aria-hidden="true">·</span>
+            <time dateTime={article.publishedAt}>{publicationDate(article.publishedAt)}</time>
+            <span>{article.readingMinutes} min de lectura</span>
+          </p>
+        )}
       </div>
+      {!article && (
+        <aside className="premium-perspective" aria-labelledby="perspective-title">
+          <span className="eyebrow">NUESTRA MIRADA</span>
+          <h2 id="perspective-title">La pasión nos mueve. El criterio nos guía.</h2>
+          <p>Fuentes a la vista, contexto para entender y una lectura que merece tu tiempo.</p>
+          <a className="module-more" href="/articulos">
+            Explorar la revista <Arrow />
+          </a>
+          <span className="premium-publishing-note">
+            Las publicaciones aparecerán cuando el equipo las revise y publique.
+          </span>
+        </aside>
+      )}
       {article?.cover && (
         <a className="hero-cover" href={articleUrl(article.slug)} tabIndex={-1} aria-hidden="true">
-          <ResponsiveImage asset={article.cover} priority sizes="(max-width: 760px) 100vw, 60vw" />
+          <ResponsiveImage
+            asset={article.cover}
+            priority
+            sizes="(max-width: 760px) 100vw, 1240px"
+          />
         </a>
       )}
       <div className="hero-road" aria-hidden="true">
