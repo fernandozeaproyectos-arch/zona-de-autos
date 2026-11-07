@@ -150,3 +150,7 @@ Conectar QA con las transiciones reales y el worker, sin confiar en UI o score a
 ## Fase 18 · 2026-11-05
 
 Corregir únicamente F18-01 (salida de excepciones con datos privados) y parches compatibles F18-05; preservar captura/hooks y eliminar mensajes/contextos brutos. No migrar Zod/globbing a mayor para ocultar alertas sin evaluación. Ensayar con clientes PG reales en bases nuevas loopback _test, no sobrescribir desarrollo ni producción. Separar roundtrip del mismo artefacto de un downgrade productivo no demostrado. Preservar main remoto de logo/favicon, preparar candidato local y pedir aprobación antes de sincronizar rama conectada/desplegar. [Evidencia y NO-GO](RELEASE_AUDIT_PHASE18.md).
+
+## Rediseño de descubrimiento · 2026-11-07
+
+La nueva solicitud del propietario sustituye la dirección serif anterior por una portada de herramientas y revista con referencia Carwow: tipografía contundente, turquesa, navegación clara y tarjetas redondeadas, conservando marca/logo y capacidades reales. El acceso a Carwow quedó bloqueado por el proxy; se declara ese límite y no se atribuye una inspección en vivo inexistente. Se usa una ilustración conceptual original únicamente sin lead publicado; una publicación conserva su portada autorizada y su trazabilidad. Sin falsas ofertas, inventario, reseñas, estadísticas, nuevas integraciones ni despliegue. [Alcance y evidencia](DESIGN_DISCOVERY.md).

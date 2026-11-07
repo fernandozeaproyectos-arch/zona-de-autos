@@ -2,7 +2,7 @@ import { AnalyticsTracker } from "./business-widgets";
 import { ArrowUp, ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { editorialAreas } from "@/features/navigation/areas";
-import "./editorial-premium.css";
+import "./discovery.css";
 
 export function Arrow() {
   return <ArrowUpRight aria-hidden="true" size={18} />;
@@ -91,18 +91,15 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
-      <div className="site-topline">
-        <div className="site-container">
-          EL AUTOMÓVIL. DESDE OTRA PERSPECTIVA.<span>UNA PASIÓN QUE NOS MUEVE</span>
-        </div>
-      </div>
       <header className="site-header">
         <div className="site-container header-main">
           <Brand />
-          <p className="masthead-signature">
-            <span>REVISTA AUTOMOTRIZ</span>
-            El placer de entender el automóvil.
-          </p>
+          <nav className="discovery-navigation" aria-label="Herramientas principales">
+            <a href="/vehiculos">Explorar autos</a>
+            <a href="/comparador">Comparar</a>
+            <a href="/calculadoras">Calculadoras</a>
+            <a href="/articulos">La revista</a>
+          </nav>
           <div className="header-actions">
             <a className="search-shortcut" href="/buscar">
               Buscar <Search aria-hidden="true" size={18} />

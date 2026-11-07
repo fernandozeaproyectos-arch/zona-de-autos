@@ -17,7 +17,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  for (const width of [360, 390, 768, 1440]) {
+  for (const width of [320, 360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const response = await page.goto(base, { waitUntil: "domcontentloaded" });
     assert.equal(response.status(), 200);

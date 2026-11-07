@@ -87,6 +87,34 @@ describe("Magazine publication templates", () => {
       "/zona-ia",
     );
   });
+  it("uses the published lead and its licensed cover instead of the conceptual illustration", () => {
+    const data = emptyHomepage("ready");
+    data.sections.find((section) => section.module.id === "hero")!.articles = [
+      {
+        ...fixture,
+        cover: {
+          id: "isolated-cover",
+          url: "https://media.example.test/isolated-cover.webp",
+          alt: "Ilustración de prueba aislada",
+          license: "Original fixture, test only",
+          attribution: "Equipo de prueba",
+          mimeType: "image/webp",
+        },
+      },
+    ];
+    const { container } = render(<EditorialHome data={data} />);
+    expect(screen.getByRole("heading", { level: 1, name: fixture.title })).toBeInTheDocument();
+    expect(container.querySelector(".hero-cover img")).toHaveAttribute(
+      "src",
+      "https://media.example.test/isolated-cover.webp",
+    );
+    expect(container.querySelector(".discovery-illustration")).toBeNull();
+    expect(screen.getByText(fixture.author.name)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Leer artículo/ })).toHaveAttribute(
+      "href",
+      "/articulos/fixture",
+    );
+  });
   it("rejects inconsistent comparison columns and unsafe sponsor URLs", () => {
     const base = {
       title: "Fixture",

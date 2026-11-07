@@ -3,6 +3,7 @@ import { PlaySquare } from "lucide-react";
 import { articleUrl, publicationDate, type HomeSection } from "@/features/magazine/model";
 import { ArticleCard } from "./article-card";
 import { Arrow } from "./site-shell";
+import { VehicleIllustration } from "./vehicle-illustration";
 const moreLinks: Record<string, string> = {
   latest: "/articulos",
   launches: "/secciones/nuevos-modelos",
@@ -94,7 +95,7 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
     );
   return (
     <section
-      className={`hero site-container ${article ? "magazine-hero-published" : "premium-introduction"}`}
+      className={`hero site-container ${article ? "magazine-hero-published" : "discovery-introduction"}`}
       aria-labelledby="hero-title"
     >
       <div className="hero-copy">
@@ -102,7 +103,7 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
           <span className="red-rule" />
           {article
             ? section.module.title.toLocaleUpperCase("es")
-            : "LA REVISTA PARA QUIENES VIVEN EL AUTOMÓVIL"}
+            : "UN MUNDO DE AUTOS. TU PROPIA ZONA."}
         </div>
         {article?.format === "patrocinado" && (
           <p className="sponsored-label">Contenido patrocinado · {article.sponsor?.name}</p>
@@ -112,9 +113,9 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
             <a href={articleUrl(article.slug)}>{article.title}</a>
           ) : (
             <>
-              El automóvil,
+              Tu próximo auto
               <br />
-              <span>con perspectiva.</span>
+              <span>empieza aquí.</span>
             </>
           )}
         </h1>
@@ -124,14 +125,19 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
               article.excerpt
             ) : (
               <>
-                Actualidad, análisis, tecnología y cultura del motor.
-                <br className="desktop-break" /> Una mirada que va más allá del volante.
+                Explora marcas y modelos, compara tus opciones y haz números.
+                <br className="desktop-break" /> La información para decidir, en tu zona.
               </>
             )}
           </p>
-          <a href={article ? articleUrl(article.slug) : "#areas"} className="primary-link">
-            {article ? "Leer artículo" : "Explora tu zona"} <Arrow />
+          <a href={article ? articleUrl(article.slug) : "/vehiculos"} className="primary-link">
+            {article ? "Leer artículo" : "Explorar vehículos"} <Arrow />
           </a>
+          {!article && (
+            <a href="/comparador" className="discovery-secondary-link">
+              Comparar autos <Arrow />
+            </a>
+          )}
         </div>
         {article && (
           <p className="hero-byline">
@@ -142,33 +148,19 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
           </p>
         )}
       </div>
-      {!article && (
-        <aside className="premium-perspective" aria-labelledby="perspective-title">
-          <span className="eyebrow">NUESTRA MIRADA</span>
-          <h2 id="perspective-title">La pasión nos mueve. El criterio nos guía.</h2>
-          <p>Fuentes a la vista, contexto para entender y una lectura que merece tu tiempo.</p>
-          <a className="module-more" href="/articulos">
-            Explorar la revista <Arrow />
-          </a>
-          <span className="premium-publishing-note">
-            Las publicaciones aparecerán cuando el equipo las revise y publique.
-          </span>
-        </aside>
-      )}
+      {!article && <VehicleIllustration />}
       {article?.cover && (
         <a className="hero-cover" href={articleUrl(article.slug)} tabIndex={-1} aria-hidden="true">
           <ResponsiveImage
             asset={article.cover}
             priority
-            sizes="(max-width: 760px) 100vw, 1240px"
+            sizes="(max-width: 760px) 100vw, (max-width: 1340px) 45vw, 600px"
           />
         </a>
       )}
-      <div className="hero-road" aria-hidden="true">
-        <span>01 — 08</span>
-        <div />
-        <span>EL CAMINO EMPIEZA AQUÍ</span>
-      </div>
+      <p className="discovery-hero-note">
+        Información con fuentes. Herramientas con supuestos claros. Tú decides el camino.
+      </p>
     </section>
   );
 }

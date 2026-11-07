@@ -10,6 +10,8 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState<string | null>(null);
   const results = searchAreas(submitted ?? "");
+  const sections = data.sections.filter((section) => section.module.id !== "hero");
+  const empty = sections.every((section) => section.articles.length === 0);
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(query);
@@ -19,44 +21,49 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
     <SiteShell home>
       <main id="contenido" tabIndex={-1}>
         <MagazineHero section={data.sections.find((section) => section.module.id === "hero")} />
-        <nav className="premium-shortcuts site-container" aria-label="Explora y decide">
-          {[
-            {
-              href: "/articulos",
-              title: "La revista",
-              description: "Lecturas con perspectiva",
-              icon: BookOpen,
-            },
-            {
-              href: "/vehiculos",
-              title: "Marcas y modelos",
-              description: "El automóvil, al detalle",
-              icon: Compass,
-            },
-            {
-              href: "/comparador",
-              title: "Comparar",
-              description: "Diferencias que importan",
-              icon: Scale,
-            },
-            {
-              href: "/calculadoras",
-              title: "Calcular",
-              description: "Números para tu decisión",
-              icon: Calculator,
-            },
-          ].map(({ href, title, description, icon: Icon }) => (
-            <a key={href} href={href}>
-              <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
-              <span>
-                <strong>{title}</strong>
-                <span>{description}</span>
-              </span>
-              <Arrow />
-            </a>
-          ))}
+        <nav className="discovery-shortcuts site-container" aria-label="Explora y decide">
+          <div className="discovery-section-intro">
+            <h2>¿Por dónde empezamos?</h2>
+            <p>Cuatro caminos para encontrar tus respuestas.</p>
+          </div>
+          <div className="discovery-shortcut-grid">
+            {[
+              {
+                href: "/articulos",
+                title: "La revista",
+                description: "Noticias, historias y guías con fuentes a la vista.",
+                icon: BookOpen,
+              },
+              {
+                href: "/vehiculos",
+                title: "Marcas y modelos",
+                description: "Explora fichas, versiones y datos disponibles.",
+                icon: Compass,
+              },
+              {
+                href: "/comparador",
+                title: "Comparar",
+                description: "Pon de 2 a 3 vehículos frente a frente.",
+                icon: Scale,
+              },
+              {
+                href: "/calculadoras",
+                title: "Calcular",
+                description: "Financiamiento y costo de propiedad, con supuestos claros.",
+                icon: Calculator,
+              },
+            ].map(({ href, title, description, icon: Icon }) => (
+              <a key={href} href={href}>
+                <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  <strong>{title}</strong>
+                  <span>{description}</span>
+                </span>
+                <Arrow />
+              </a>
+            ))}
+          </div>
         </nav>
-        <AdSlot slot="home-banner" />
         {data.status === "unavailable" && (
           <p className="site-container publication-notice" role="status">
             No podemos cargar las publicaciones ahora. Inténtalo de nuevo más tarde.
@@ -118,15 +125,16 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
             )}
           </div>
         </section>
-        {data.sections
-          .filter((section) => section.module.id !== "hero")
-          .map((section) => (
+        <AdSlot slot="home-banner" />
+        <div className={empty ? "discovery-empty-modules" : "discovery-modules"}>
+          {sections.map((section) => (
             <MagazineModule
               key={section.module.id}
               section={section}
               unavailable={data.status === "unavailable"}
             />
           ))}
+        </div>
         <section id="areas" className="areas-section site-container" aria-labelledby="areas-title">
           <div className="section-heading">
             <div>

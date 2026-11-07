@@ -36,6 +36,7 @@ try {
         ["muted panel text", "--muted-foreground", "--muted"],
         ["red text", "--brand-signal", "--background"],
         ["button text", "--primary-foreground", "--primary"],
+        ["discovery hero", "--discovery-ink", "--discovery-cyan"],
       ].map(([name, foreground, background]) => {
         const a = luminance(foreground),
           b = luminance(background);

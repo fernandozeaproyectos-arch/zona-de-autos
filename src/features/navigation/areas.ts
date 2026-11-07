@@ -44,8 +44,7 @@ export const editorialAreas = [
   {
     id: "zona-interactiva",
     name: "Zona interactiva",
-    description:
-      "Un espacio para explorar. Las herramientas se anunciarán cuando estén disponibles.",
+    description: "Comparadores, calculadoras y experiencias para decidir con más información.",
     label: "Explora",
   },
 ] as const;

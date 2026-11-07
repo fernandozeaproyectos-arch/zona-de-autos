@@ -145,10 +145,13 @@
   }
 }
 
-/* Editorial Premium: warm paper, ink and a restrained red accent. System fonts only. */
+/* Discovery: bold typography, clear actions and a cyan accent; official brand red preserved. */
 :root {
-  --background: oklch(0.988 0.003 85);
-  --font-editorial: Georgia, "Times New Roman", serif;
+  --background: oklch(1 0 0);
+  --font-editorial: Arial, Helvetica, sans-serif;
+  --discovery-cyan: oklch(0.81 0.135 195);
+  --discovery-ink: oklch(0.178 0 0);
+  --discovery-peach: oklch(0.9 0.058 52);
   --foreground: oklch(0.178 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.178 0 0);
