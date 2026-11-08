@@ -145,10 +145,13 @@
   }
 }
 
-/* Discovery: bold typography, clear actions and a cyan accent; official brand red preserved. */
+/* Ignition: cinematic black chrome, warm editorial paper, original transparent brand. */
 :root {
-  --background: oklch(1 0 0);
-  --font-editorial: Arial, Helvetica, sans-serif;
+  --background: oklch(0.988 0.003 85);
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --chrome: oklch(0 0 0);
+  --chrome-text: oklch(0.97 0 0);
+  --ignition-red: oklch(0.475 0.19 27.5);
   --discovery-cyan: oklch(0.81 0.135 195);
   --discovery-ink: oklch(0.178 0 0);
   --discovery-peach: oklch(0.9 0.058 52);
@@ -178,7 +181,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: 110px;
 }
 body {
   margin: 0;

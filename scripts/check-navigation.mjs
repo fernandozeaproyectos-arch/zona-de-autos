@@ -39,7 +39,7 @@ try {
         links.every((link) => document.getElementById(link.getAttribute("href").slice(1))),
       );
     assert.equal(linksValid, true);
-    if (width <= 760) {
+    if (await page.getByRole("button", { name: "Menú", exact: true }).isVisible()) {
       const menu = page.getByRole("button", { name: /Menú/ });
       await menu.click();
       const navigation = page.getByRole("navigation", { name: "Navegación principal" });

@@ -74,6 +74,7 @@ jobs:
           done
           node scripts/check-built.mjs
           node scripts/check-navigation.mjs
+          node scripts/check-ignition.mjs
           node scripts/check-contrast.mjs
           node scripts/check-cms.mjs
           node scripts/check-quality.mjs

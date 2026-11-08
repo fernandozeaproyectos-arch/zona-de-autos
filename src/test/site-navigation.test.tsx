@@ -56,19 +56,16 @@ describe("Site navigation", () => {
     expect(screen.getByText("ZonaDeAutos.com")).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
   });
-  it("keeps readable branding while the official image is pending and after a load failure", () => {
+  it("renders the local logo natively before hydration and falls back on a load failure", () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
     const { container } = render(<Brand />);
-    const fallback = screen.getByText("ZonaDeAutos.com");
     const image = container.querySelector("img")!;
-    expect(fallback).not.toHaveAttribute("hidden");
-    expect(image).toHaveStyle({ opacity: "0" });
-    fireEvent.load(image);
-    expect(fallback).toHaveAttribute("hidden");
-    expect(image).toHaveStyle({ opacity: "1" });
+    expect(image).toBeVisible();
+    expect(image.style.opacity).not.toBe("0");
+    expect(screen.queryByText("ZonaDeAutos.com")).toBeNull();
     fireEvent.error(image);
     expect(container.querySelector("img")).toBeNull();
-    expect(fallback).not.toHaveAttribute("hidden");
+    expect(screen.getByText("ZonaDeAutos.com")).toBeVisible();
   });
   it("persists theme and works without writable storage", () => {
     render(<EditorialHome />);

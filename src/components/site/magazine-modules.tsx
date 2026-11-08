@@ -3,7 +3,7 @@ import { PlaySquare } from "lucide-react";
 import { articleUrl, publicationDate, type HomeSection } from "@/features/magazine/model";
 import { ArticleCard } from "./article-card";
 import { Arrow } from "./site-shell";
-import { VehicleIllustration } from "./vehicle-illustration";
+import { CinematicHero } from "./cinematic-hero";
 const moreLinks: Record<string, string> = {
   latest: "/articulos",
   launches: "/secciones/nuevos-modelos",
@@ -93,74 +93,38 @@ export function MagazineHero({ section }: { section: HomeSection | undefined }) 
         <h1>Zona de Autos</h1>
       </div>
     );
+  if (!article) return <CinematicHero />;
   return (
-    <section
-      className={`hero site-container ${article ? "magazine-hero-published" : "discovery-introduction"}`}
-      aria-labelledby="hero-title"
-    >
+    <section className="hero site-container magazine-hero-published" aria-labelledby="hero-title">
       <div className="hero-copy">
         <div className="eyebrow">
           <span className="red-rule" />
-          {article
-            ? section.module.title.toLocaleUpperCase("es")
-            : "UN MUNDO DE AUTOS. TU PROPIA ZONA."}
+          {section.module.title.toLocaleUpperCase("es")}
         </div>
-        {article?.format === "patrocinado" && (
+        {article.format === "patrocinado" && (
           <p className="sponsored-label">Contenido patrocinado · {article.sponsor?.name}</p>
         )}
         <h1 id="hero-title">
-          {article ? (
-            <a href={articleUrl(article.slug)}>{article.title}</a>
-          ) : (
-            <>
-              Tu próximo auto
-              <br />
-              <span>empieza aquí.</span>
-            </>
-          )}
+          <a href={articleUrl(article.slug)}>{article.title}</a>
         </h1>
         <div className="hero-bottom">
-          <p>
-            {article ? (
-              article.excerpt
-            ) : (
-              <>
-                Explora marcas y modelos, compara tus opciones y haz números.
-                <br className="desktop-break" /> La información para decidir, en tu zona.
-              </>
-            )}
-          </p>
-          <a href={article ? articleUrl(article.slug) : "/vehiculos"} className="primary-link">
-            {article ? "Leer artículo" : "Explorar vehículos"} <Arrow />
+          <p>{article.excerpt}</p>
+          <a href={articleUrl(article.slug)} className="primary-link">
+            Leer artículo <Arrow />
           </a>
-          {!article && (
-            <a href="/comparador" className="discovery-secondary-link">
-              Comparar autos <Arrow />
-            </a>
-          )}
         </div>
-        {article && (
-          <p className="hero-byline">
-            Por <strong>{article.author.name}</strong>
-            <span aria-hidden="true">·</span>
-            <time dateTime={article.publishedAt}>{publicationDate(article.publishedAt)}</time>
-            <span>{article.readingMinutes} min de lectura</span>
-          </p>
-        )}
+        <p className="hero-byline">
+          Por <strong>{article.author.name}</strong>
+          <span aria-hidden="true">·</span>
+          <time dateTime={article.publishedAt}>{publicationDate(article.publishedAt)}</time>
+          <span>{article.readingMinutes} min de lectura</span>
+        </p>
       </div>
-      {!article && <VehicleIllustration />}
-      {article?.cover && (
+      {article.cover && (
         <a className="hero-cover" href={articleUrl(article.slug)} tabIndex={-1} aria-hidden="true">
-          <ResponsiveImage
-            asset={article.cover}
-            priority
-            sizes="(max-width: 760px) 100vw, (max-width: 1340px) 45vw, 600px"
-          />
+          <ResponsiveImage asset={article.cover} priority sizes="100vw" />
         </a>
       )}
-      <p className="discovery-hero-note">
-        Información con fuentes. Herramientas con supuestos claros. Tú decides el camino.
-      </p>
     </section>
   );
 }

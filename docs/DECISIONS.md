@@ -1,5 +1,10 @@
 # Registro de decisiones
 
+## 2026-11-08 UTC · dirección visual Ignition
+
+El propietario descartó la referencia Carwow y pidió mayor calidad visual e interacción, además de logo transparente, header/footer negros y cabecera de una sola fila. Se adopta portada cinematográfica original, negro/blanco/rojo, tipografía de sistema con acento Georgia, perspectivas manuales, buscador en diálogo nativo y planificador con cálculos de fase 15. Marca local editada con transparencia real; se elimina dependencia del host remoto. Contenido CMS sujeto a fuentes/derechos; arte conceptual rotulado solo en portada de marca. Sin librerías, esquema, proveedores o producción nuevos. [Alcance, inventario, pruebas y límites](DESIGN_IGNITION.md).
+
+
 | ID  | Decisión                                                  | Estado                        | Motivo / consecuencia                                                                                        |
 | --- | --------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | D01 | Fase 0 modifica solo documentación                        | Adoptada para esta entrega    | Conservar funciones existentes y evitar efectos productivos                                                  |

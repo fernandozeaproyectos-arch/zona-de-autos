@@ -1,8 +1,9 @@
 import { AnalyticsTracker } from "./business-widgets";
-import { ArrowUp, ArrowUpRight, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { editorialAreas } from "@/features/navigation/areas";
-import "./discovery.css";
+import { CommandSearch } from "./command-search";
+import "./ignition.css";
 
 export function Arrow() {
   return <ArrowUpRight aria-hidden="true" size={18} />;
@@ -10,30 +11,24 @@ export function Arrow() {
 
 export function Brand() {
   const [imageFailed, setImageFailed] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const image = imageRef.current;
     if (image?.complete) {
       if (image.naturalWidth === 0) setImageFailed(true);
-      else setImageReady(true);
     }
   }, []);
   return (
     <a className="site-brand" href="/" aria-label="Zona de Autos, inicio">
-      <span className="brand-fallback" hidden={imageReady && !imageFailed}>
-        ZonaDeAutos.com
-      </span>
+      {imageFailed && <span className="brand-fallback">ZonaDeAutos.com</span>}
       {!imageFailed && (
         <img
           ref={imageRef}
-          src="https://zona-de-autos.lovable.app/__l5e/assets-v1/fbc0a6f2-d540-4ae8-bfb6-b8eb0742f60e/logo-zona-de-autos.jpg"
+          src="/brand/zona-de-autos-transparent-800.webp"
           alt="ZonaDeAutos.com"
-          width={1600}
-          height={533}
+          width={800}
+          height={267}
           decoding="async"
-          style={{ opacity: imageReady ? 1 : 0 }}
-          onLoad={() => setImageReady(true)}
           onError={() => setImageFailed(true)}
         />
       )}
@@ -74,6 +69,10 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
     };
   }, []);
 
+  useEffect(() => {
+    if (menuOpen) document.querySelector<HTMLAnchorElement>("#site-navigation a")?.focus();
+  }, [menuOpen]);
+
   const toggleTheme = () => {
     const next = !dark;
     setDark(next);
@@ -94,16 +93,33 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
       <header className="site-header">
         <div className="site-container header-main">
           <Brand />
-          <nav className="discovery-navigation" aria-label="Herramientas principales">
-            <a href="/vehiculos">Explorar autos</a>
-            <a href="/comparador">Comparar</a>
-            <a href="/calculadoras">Calculadoras</a>
-            <a href="/articulos">La revista</a>
+          <nav
+            id="site-navigation"
+            aria-label="Navegación principal"
+            className={`site-nav ${menuOpen ? "is-open" : ""}`}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setMenuOpen(false);
+                menuButton.current?.focus();
+              }
+            }}
+          >
+            {editorialAreas.map((area) => (
+              <a
+                key={area.id}
+                href={home ? `#${area.id}` : `/secciones/${area.id}`}
+                onClick={() => {
+                  setMenuOpen(false);
+                  const target = document.getElementById(area.id);
+                  if (target instanceof HTMLDetailsElement) target.open = true;
+                  target?.focus({ preventScroll: true });
+                }}
+              >
+                {area.name}
+              </a>
+            ))}
           </nav>
           <div className="header-actions">
-            <a className="search-shortcut" href="/buscar">
-              Buscar <Search aria-hidden="true" size={18} />
-            </a>
             <button
               type="button"
               className="theme-toggle"
@@ -114,16 +130,18 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
             >
               {dark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
             </button>
+            <CommandSearch />
             <button
               ref={menuButton}
               disabled={!ready}
               type="button"
               className="menu-toggle"
+              aria-label={menuOpen ? "Cerrar menú" : "Menú"}
               aria-expanded={menuOpen}
               aria-controls="site-navigation"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              {menuOpen ? "Cerrar" : "Menú"}{" "}
+              <span className="menu-label">{menuOpen ? "Cerrar" : "Menú"}</span>{" "}
               {menuOpen ? (
                 <X aria-hidden="true" size={16} />
               ) : (
@@ -132,38 +150,14 @@ export function SiteShell({ children, home = false }: { children: ReactNode; hom
             </button>
           </div>
         </div>
-        <nav
-          id="site-navigation"
-          aria-label="Navegación principal"
-          className={`site-container site-nav ${menuOpen ? "is-open" : ""}`}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setMenuOpen(false);
-              menuButton.current?.focus();
-            }
-          }}
-        >
-          {editorialAreas.map((area) => (
-            <a
-              key={area.id}
-              href={home ? `#${area.id}` : `/secciones/${area.id}`}
-              onClick={() => {
-                setMenuOpen(false);
-                document.getElementById(area.id)?.focus({ preventScroll: true });
-              }}
-            >
-              {area.name}
-            </a>
-          ))}
-        </nav>
       </header>
       {children}
       <AnalyticsTracker />
       <footer className="site-footer">
         <div className="site-container">
           <div className="footer-intro">
-            <a href="/vehiculos">Marcas y modelos</a>
             <Brand />
+            <a href="/vehiculos">Marcas y modelos</a>
             <p>
               La pasión por los autos.
               <br />

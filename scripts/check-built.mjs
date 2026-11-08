@@ -33,6 +33,7 @@ if (process.argv.includes("--serve")) {
               ".js": "text/javascript",
               ".css": "text/css",
               ".png": "image/png",
+              ".webp": "image/webp",
               ".ico": "image/x-icon",
               ".svg": "image/svg+xml",
             }[extname(p)] ?? "application/octet-stream",

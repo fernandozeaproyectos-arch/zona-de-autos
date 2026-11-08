@@ -1,43 +1,33 @@
-# Diseño y navegación · Fase 2
+# Diseño y navegación
 
-Identidad actual, solicitada el **2026-11-07**: portada de descubrimiento con referencia visual Carwow, cabecera clara, turquesa, tarjetas redondeadas y titulares sans serif de gran peso. Se conserva el logotipo oficial y el rojo de marca. Tipografía de sistema Arial/Helvetica, sin descargas externas. Esta dirección sustituye visualmente la opción Editorial Premium elegida el 2026-11-05. Tokens oklch compatibles con el tema existente, tamaños fluidos y ancho máximo 1240 px. Tema oscuro disponible con preferencia del sistema, selección persistida si localStorage está disponible y alternativa en memoria si falla. Puede existir un breve cambio al hidratar: no se agregó script inline que altere la política CSP del hosting.
+Dirección vigente: **Ignition**, revisión del 2026-11-08 UTC solicitada por el propietario después de descartar la propuesta con referencia Carwow. Portada cinematográfica, composición editorial, negro/blanco/rojo, espacio amplio y herramientas interactivas. [Entrega, aceptación, comandos, riesgos y capturas](DESIGN_IGNITION.md).
 
-## Navegación implementada
+## Cabecera y pie
 
-Header, navegación principal, botón móvil con aria-expanded/aria-controls, cierre con Escape y retorno de foco, enlace para saltar al contenido y footer. Las ocho áreas tienen destinos internos reales y únicos en la página de inicio: Noticias, Nuevos modelos, Pruebas y comparativas, Tecnología, Cultura, Guías, Estilo de vida y Zona interactiva. No se añadieron rutas vacías que devuelvan 404. Las áreas muestran estado editorial pendiente, sin noticias ni herramientas simuladas.
+Ambos tienen fondo negro puro en modo claro y oscuro. La cabecera tiene una sola fila: logotipo a la izquierda, las ocho áreas al centro, tema y buscador a la derecha. Hasta 1180 px el menú se recoge en un desplegable absoluto; abrirlo no aumenta la altura de la barra. Escape cierra y devuelve el foco al botón. Desde inicio se abre el acordeón editorial correspondiente antes de navegar al ancla.
 
-Búsqueda local por nombre, descripción y etiqueta de las áreas: tolera acentos, mayúsculas, espacios y términos múltiples; anuncia resultados mediante status. No busca artículos ni consulta un CMS inexistente.
+El logotipo oficial adjuntado por el propietario se editó para retirar el fondo mediante la herramienta de imágenes. El PNG tiene transparencia real; ambos componentes usan una variante WebP local con alfa. Se conserva su composición, colores y proporción, con dimensiones declaradas y object-fit contain. Se muestra desde SSR, sin esperar a JavaScript para hacerlo visible. Ante un error de carga aparece el nombre accesible como respaldo. [Procedencia y huellas](../public/brand/ASSETS.md).
 
-## Logotipo oficial
+## Tipografía, color y movimiento
 
-El logotipo oficial está integrado en el componente Brand compartido por encabezado y pie, usando directamente la URL original proporcionada por el usuario:
+Arial/Helvetica de sistema para navegación, controles y titulares de impacto; Georgia para acentos editoriales. Sin descargas tipográficas externas. Fondo claro cálido, paneles blancos, tema oscuro, reglas finas y rojo de marca. Tokens OKLCH en src/styles.css, composición en src/components/site/ignition.css. Ancho máximo 1240 px; tipografía y espaciado adaptables. El tema respeta la preferencia del sistema y permite selección persistida; si el almacenamiento falla, conserva la elección en memoria. Puede existir un cambio inicial de tema al hidratar: no se debilitó CSP para añadir un script inline.
 
-`https://zona-de-autos.lovable.app/__l5e/assets-v1/fbc0a6f2-d540-4ae8-bfb6-b8eb0742f60e/logo-zona-de-autos.jpg`
+Animación breve de entrada y transiciones únicamente con prefers-reduced-motion: no-preference; sin autoplay, captura del scroll ni WebGL. No se añadieron paquetes.
 
-Se conservan colores, fondo negro y proporción 1600:533 con object-fit contain, dimensiones declaradas y texto alternativo. Encabezado actual: 205 px en escritorio, 175 px en móvil y 150 px hasta 380 px; el pie conserva su ancho adaptable de 280/180 px. El contenedor mantiene la proporción del original. Durante la carga o si la imagen falla, se muestra un respaldo textual accesible, sin imitar el logo. La imagen solo se vuelve visible tras cargar correctamente, evitando el icono roto y el texto alternativo recortado. No se recorta ni redibuja la imagen.
+## Portada y herramientas
 
-La descarga local fue bloqueada por el proxy del entorno (403 al establecer CONNECT); no se pudo comprobar el archivo ni su respuesta de origen. La carga depende del dominio externo. Cuando haya acceso, se recomienda conservar el original en public/brand y reemplazar la URL por una ruta local, tras verificar el archivo. No se publica ningún cambio.
+- Sin artículo principal seleccionado: tres perspectivas manuales, Pasión/Innovación/Tu decisión, con destinos reales. Navegación por flechas, Home y End; semántica de pestañas y foco visible. Arte original generado identificado como conceptual, sin marca, precio ni afirmación de ser un vehículo disponible.
+- Con artículo principal publicado seleccionado: datos y fotografía autorizada de ese artículo, con autor/fecha y patrocinio existentes. No se sustituye la fotografía editorial por el arte conceptual.
+- Planificador Descubrir/Comparar/Calcular: búsqueda GET real, acceso al comparador existente y cálculo financiero reutilizando la función determinista de fase 15. Valores iniciales son supuestos explícitos; no se presenta una cuota hasta que el lector edita un valor. Se transfieren los parámetros a la calculadora completa mediante URL.
+- Buscador en diálogo nativo: Ctrl/Cmd+K o /, foco inicial, Escape y retorno de foco; formulario a /buscar, sin resultados simulados. El enlace mantiene navegación normal si no hay soporte del diálogo/JavaScript.
+- Ocho áreas en acordeones nativos y módulos administrables del CMS. Se conservan vacíos honestos, fuentes, derechos, revisiones y selección editorial. Reserva publicitaria de tamaño fijo, sin activar redes publicitarias.
 
-## Accesibilidad
+## Accesibilidad y evidencia
 
-HTML en español, landmarks, encabezados jerárquicos, etiquetas de formulario, foco visible, objetivos de controles de al menos 44 px, menú de divulgación sin rol de diálogo y respeto a prefers-reduced-motion. No requiere focus trap porque el menú no es modal. Contraste de tokens medido por Chromium: consultar registro de validación. Esto no sustituye auditoría de lector de pantalla ni de todos los estados visuales.
+HTML en español, landmarks, enlace para saltar contenido, etiquetas, teclado, focos visibles y objetivos táctiles. El buscador modal utiliza el foco contenido del diálogo nativo; el menú móvil no es modal. Validación Chromium/axe A/AA en 320/360/390/768/1440 px y ambos temas sin infracciones detectadas en las muestras; ocho plantillas del CMS también verificadas. Sin desbordamiento horizontal ni errores de página en estas pruebas.
 
-Breakpoints: tarjetas 4 columnas en escritorio amplio, 2 hasta 1100 px y 1 hasta 420 px; menú móvil hasta 760 px. Verificar 360/390/768/1440 px, zoom 200 %, teclado, texto largo, ambos temas y ausencia de desbordamiento en la app real antes de cerrar aceptación.
+Contraste de tokens: mínimo 6,21:1 entre los pares medidos; cabecera/pie 19,26:1 y texto de acción cinematográfica 6,78:1 en ambos temas. No certifica WCAG AAA ni sustituye revisión manual con lector de pantalla, mediciones de campo o pruebas con usuarios.
 
-## Evidencia obtenida
+## Historial
 
-Navegación probada en Chromium a 360/390/768/1440 px, en ambos temas; búsqueda y persistencia, cierre móvil con Escape y destinos de anclas comprobados. Capturas inspeccionadas visualmente a 1440 claro y 390 oscuro; se corrigieron glifos ausentes reemplazándolos por SVG. Las pruebas de teclado y axe automatizadas no equivalen a una certificación completa ni sustituyen pruebas con usuarios y lector de pantalla.
-
-Axe 4.11 completó ocho análisis de WCAG A/AA (cuatro anchos y ambos temas) sin infracciones detectadas. El contraste mínimo de los pares de texto medidos es 6,42:1.
-
-## Opción 1 · Editorial Premium · 2026-11-05
-
-Implementación seleccionada por el propietario, conservando la estructura del CMS y las ocho áreas. Cabecera negra con logotipo oficial, firma editorial, búsqueda, tema y menú móvil; portada clara con titulares serif, líneas finas, aire y acentos rojos. Accesos a revista, catálogo, comparador y calculadoras usan rutas existentes. Portada con artículo seleccionado: titular, resumen, autor/fecha/lectura y fotografía panorámica prioritaria; sin selección: presentación de marca y estado editorial honesto. No se añaden fotos sin licencia ni noticias ficticias.
-
-Tarjetas sin marcos pesados, selección editorial diferenciada, módulos vacíos compactos y lectura amplia en las ocho plantillas. Se preservan orden/visibilidad/títulos/selecciones del CMS y avisos de patrocinio/fuentes. Modo oscuro y preferencia persistida permanecen disponibles. Zoom de fotografía limitado a hover y solo sin `prefers-reduced-motion`; sin dependencias ni fuentes web nuevas. [Entrega, pruebas, capturas y límites](EDITORIAL_PREMIUM.md).
-
-## Referencia Carwow · 2026-11-07
-
-Portada turquesa con titular contundente, dos acciones de catálogo/comparación y una ilustración conceptual original. Cuatro tarjetas llevan a las herramientas reales: revista, catálogo, comparador y calculadoras. Cabecera clara con navegación de herramientas y las ocho áreas; menú móvil, búsqueda y temas persistidos conservados. Las publicaciones con portada usan exclusivamente su imagen autorizada y sus datos reales; la ilustración desaparece al seleccionar un artículo. Los módulos vacíos se presentan en tarjetas compactas sin crear noticias, precios, ofertas, reseñas o estadísticas ficticias. El bloque publicitario reservado pasa debajo de la búsqueda, conservando sus dimensiones y controles.
-
-`discovery.css` sustituye a `editorial-premium.css`; el diseño anterior puede recuperarse desde Git. No hay fuentes ni assets copiados de Carwow. La web de referencia **no pudo inspeccionarse en vivo**: CONNECT 403 del proxy y ausencia de herramienta de escritorio compartido. Se trabajó con la referencia visual aportada por el propietario, sin afirmar equivalencia con su portada actual. [Alcance, aceptación, comandos y evidencias](DESIGN_DISCOVERY.md).
+[Editorial Premium, 2026-11-05](EDITORIAL_PREMIUM.md) y [referencia Carwow, 2026-11-07](DESIGN_DISCOVERY.md) permanecen como registros históricos. Sus capturas y limitaciones describen esas entregas; no son la dirección actual. La URL externa del logo queda documentada como procedencia histórica, no como dependencia de carga.

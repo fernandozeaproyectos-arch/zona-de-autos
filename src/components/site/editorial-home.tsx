@@ -1,6 +1,7 @@
 import { AdSlot } from "./business-widgets";
 import { useState, type FormEvent } from "react";
-import { BookOpen, Calculator, Compass, Scale } from "lucide-react";
+import { BookOpen, Calculator, Compass, Plus, Scale } from "lucide-react";
+import { JourneyPlanner } from "./journey-planner";
 import { editorialAreas, searchAreas } from "@/features/navigation/areas";
 import { emptyHomepage, type HomepageData } from "@/features/magazine/model";
 import { MagazineHero, MagazineModule } from "./magazine-modules";
@@ -21,6 +22,7 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
     <SiteShell home>
       <main id="contenido" tabIndex={-1}>
         <MagazineHero section={data.sections.find((section) => section.module.id === "hero")} />
+        <JourneyPlanner />
         <nav className="discovery-shortcuts site-container" aria-label="Explora y decide">
           <div className="discovery-section-intro">
             <h2>¿Por dónde empezamos?</h2>
@@ -125,16 +127,7 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
             )}
           </div>
         </section>
-        <AdSlot slot="home-banner" />
-        <div className={empty ? "discovery-empty-modules" : "discovery-modules"}>
-          {sections.map((section) => (
-            <MagazineModule
-              key={section.module.id}
-              section={section}
-              unavailable={data.status === "unavailable"}
-            />
-          ))}
-        </div>
+
         <section id="areas" className="areas-section site-container" aria-labelledby="areas-title">
           <div className="section-heading">
             <div>
@@ -147,27 +140,38 @@ export function EditorialHome({ data = emptyHomepage() }: { data?: HomepageData 
           </div>
           <div className="area-grid">
             {editorialAreas.map((area, index) => (
-              <article
+              <details
+                open={index === 0}
                 id={area.id}
                 key={area.id}
                 className="area-card"
                 tabIndex={-1}
                 aria-labelledby={`${area.id}-title`}
               >
-                <div className="card-top">
+                <summary>
                   <span className="area-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="area-label">{area.label}</span>
-                </div>
-                <h3 id={`${area.id}-title`}>{area.name}</h3>
+                  <h3 id={`${area.id}-title`}>{area.name}</h3>
+                  <Plus size={20} aria-hidden="true" />
+                </summary>
                 <p>{area.description}</p>
                 <div className="card-status">
                   <a href={`/secciones/${area.id}`}>Explorar publicaciones</a>
                   <Arrow />
                 </div>
-              </article>
+              </details>
             ))}
           </div>
         </section>
+        <div className={empty ? "discovery-empty-modules" : "discovery-modules"}>
+          {sections.map((section) => (
+            <MagazineModule
+              key={section.module.id}
+              section={section}
+              unavailable={data.status === "unavailable"}
+            />
+          ))}
+        </div>
+        <AdSlot slot="home-banner" />
         <aside className="editorial-note site-container">
           <span className="eyebrow">NUESTRO PUNTO DE PARTIDA</span>
           <p>

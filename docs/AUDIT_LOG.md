@@ -1,5 +1,10 @@
 # Registro de auditoría y validación
 
+## 2026-11-08 UTC · rediseño Ignition y marca transparente
+
+Inspección previa, árbol limpio e61ad9a, rama de revisión; main remoto 9a88577. Requisitos del propietario: rediseño premium interactivo, logo transparente, header/footer negros y cabecera en una fila. Edición del logo adjunto y generación de arte conceptual originales; descarga histórica denegada por proxy, sin evasión. Interacciones con rutas/cálculos existentes y marca local visible desde SSR; conservados CMS, permisos, RSS, SEO y vacíos honestos. 149 unitarias/19 archivos, TypeScript/build, ESLint acotado, cinco anchos/dos temas, contraste, ocho plantillas y artefacto compilado local aprobados. Lint global heredado pendiente (170 errores/6 advertencias), no se declara CI completo aprobado. Último cambio móvil verificado con geometría del header y navegación repetida. Sin agentes delegados, dependencias, esquema/SQL/ZIP, importaciones remotas, main o producción. [Archivos, comandos, resultados, incidencias, assets, costos, riesgos y rollback](DESIGN_IGNITION.md).
+
+
 Fecha: 2026-11-02 (America/Bogota). Checkout: `/workspace/zona-de-autos`, HEAD `edadc2623e7379a2267b36f81486981b5bf15d6f`. Estado inicial `git status --short`: limpio. No había directorio docs. Se leyeron AGENTS.md y las habilidades de onboarding/runtime antes de operaciones de entorno.
 
 ## Acciones y resultados
