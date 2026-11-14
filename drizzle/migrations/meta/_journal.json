@@ -1,5 +1,34 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794633488342,
+      "tag": "0000_import_zona_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794633835938,
+      "tag": "0001_portal_ingestion_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794633897402,
+      "tag": "0002_portal_public_article_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794634187094,
+      "tag": "0003_portal_media_via_validated_proxy",
+      "breakpoints": true
+    }
+  ]
 }

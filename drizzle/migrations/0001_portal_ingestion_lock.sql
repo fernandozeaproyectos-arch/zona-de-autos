@@ -1,0 +1,12 @@
+CREATE TABLE public.portal_ingestion_state (id integer PRIMARY KEY DEFAULT 1, locked_until timestamptz);
+GRANT ALL ON public.portal_ingestion_state TO service_role;
+ALTER TABLE public.portal_ingestion_state ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.claim_portal_ingestion() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE claimed integer; BEGIN INSERT INTO public.portal_ingestion_state(id,locked_until) VALUES(1,now()+interval '20 minutes') ON CONFLICT(id) DO UPDATE SET locked_until=excluded.locked_until WHERE portal_ingestion_state.locked_until IS NULL OR portal_ingestion_state.locked_until<now(); GET DIAGNOSTICS claimed=ROW_COUNT; RETURN claimed>0; END $$;
+REVOKE ALL ON FUNCTION public.claim_portal_ingestion() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_portal_ingestion() TO service_role;
+CREATE FUNCTION public.release_portal_ingestion() RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$ UPDATE public.portal_ingestion_state SET locked_until=NULL WHERE id=1 $$;
+REVOKE ALL ON FUNCTION public.release_portal_ingestion() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.release_portal_ingestion() TO service_role;
+SELECT setval(pg_get_serial_sequence('public.articles','id'),159,false);
+SELECT setval(pg_get_serial_sequence('public.sources','id'),105,false);
+SELECT setval(pg_get_serial_sequence('public.errors','id'),1000,false);

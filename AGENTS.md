@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the replacement portal in src/portal and its content pages in TanStack file routes; the imported Python templates are reference material, not a deployable Python service.
+- Store imported content in Lovable Cloud with original article IDs and asset URLs; public reads use column-scoped publishable access, editorial writes require verified admin roles.
+- Assign editorial roles only from a service-controlled email allowlist after verified email ownership, never from client metadata.
+- Run RSS ingestion via a managed authenticated HTTP schedule every thirty minutes and the same server-only implementation for authorized manual runs.

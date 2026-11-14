@@ -10,206 +10,193 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as BuscarRouteImport } from './routes/buscar'
-import { Route as CalculadorasRouteImport } from './routes/calculadoras'
-import { Route as ComercialRouteImport } from './routes/comercial'
-import { Route as ComparadorRouteImport } from './routes/comparador'
-import { Route as ComunidadRouteImport } from './routes/comunidad'
-import { Route as PrivacidadRouteImport } from './routes/privacidad'
-import { Route as ZonaIaRouteImport } from './routes/zona-ia'
-import { Route as ArticulosIndexRouteImport } from './routes/articulos.index'
-import { Route as ArticulosSlugRouteImport } from './routes/articulos.$slug'
-import { Route as SeccionesSlugRouteImport } from './routes/secciones.$slug'
-import { Route as VehiculosIndexRouteImport } from './routes/vehiculos.index'
-import { Route as VehiculosIdRouteImport } from './routes/vehiculos.$id'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PanelRouteImport } from './routes/panel'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as ShowroomRouteImport } from './routes/showroom'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
+import { Route as NoticiaIdRouteImport } from './routes/noticia.$id'
+import { Route as SeccionSlugRouteImport } from './routes/seccion.$slug'
+import { Route as ApiPublicImageRouteImport } from './routes/api/public/image'
+import { Route as ApiPublicIngestRouteImport } from './routes/api/public/ingest'
+import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
+import { Route as ApiPublicRobotsDottxtRouteImport } from './routes/api/public/robots[.]txt'
+import { Route as ApiPublicSitemapDotxmlRouteImport } from './routes/api/public/sitemap[.]xml'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuscarRoute = BuscarRouteImport.update({
-  id: '/buscar',
-  path: '/buscar',
+const PanelRoute = PanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CalculadorasRoute = CalculadorasRouteImport.update({
-  id: '/calculadoras',
-  path: '/calculadoras',
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComercialRoute = ComercialRouteImport.update({
-  id: '/comercial',
-  path: '/comercial',
+const ShowroomRoute = ShowroomRouteImport.update({
+  id: '/showroom',
+  path: '/showroom',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComparadorRoute = ComparadorRouteImport.update({
-  id: '/comparador',
-  path: '/comparador',
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/news/$slug',
+  path: '/news/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComunidadRoute = ComunidadRouteImport.update({
-  id: '/comunidad',
-  path: '/comunidad',
+const NoticiaIdRoute = NoticiaIdRouteImport.update({
+  id: '/noticia/$id',
+  path: '/noticia/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacidadRoute = PrivacidadRouteImport.update({
-  id: '/privacidad',
-  path: '/privacidad',
+const SeccionSlugRoute = SeccionSlugRouteImport.update({
+  id: '/seccion/$slug',
+  path: '/seccion/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ZonaIaRoute = ZonaIaRouteImport.update({
-  id: '/zona-ia',
-  path: '/zona-ia',
+const ApiPublicImageRoute = ApiPublicImageRouteImport.update({
+  id: '/api/public/image',
+  path: '/api/public/image',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArticulosIndexRoute = ArticulosIndexRouteImport.update({
-  id: '/articulos/',
-  path: '/articulos/',
+const ApiPublicIngestRoute = ApiPublicIngestRouteImport.update({
+  id: '/api/public/ingest',
+  path: '/api/public/ingest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArticulosSlugRoute = ArticulosSlugRouteImport.update({
-  id: '/articulos/$slug',
-  path: '/articulos/$slug',
+const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
+  id: '/api/public/media',
+  path: '/api/public/media',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SeccionesSlugRoute = SeccionesSlugRouteImport.update({
-  id: '/secciones/$slug',
-  path: '/secciones/$slug',
+const ApiPublicRobotsDottxtRoute = ApiPublicRobotsDottxtRouteImport.update({
+  id: '/api/public/robots.txt',
+  path: '/api/public/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VehiculosIndexRoute = VehiculosIndexRouteImport.update({
-  id: '/vehiculos/',
-  path: '/vehiculos/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VehiculosIdRoute = VehiculosIdRouteImport.update({
-  id: '/vehiculos/$id',
-  path: '/vehiculos/$id',
+const ApiPublicSitemapDotxmlRoute = ApiPublicSitemapDotxmlRouteImport.update({
+  id: '/api/public/sitemap.xml',
+  path: '/api/public/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/buscar': typeof BuscarRoute
-  '/calculadoras': typeof CalculadorasRoute
-  '/comercial': typeof ComercialRoute
-  '/comparador': typeof ComparadorRoute
-  '/comunidad': typeof ComunidadRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/zona-ia': typeof ZonaIaRoute
-  '/articulos/$slug': typeof ArticulosSlugRoute
-  '/secciones/$slug': typeof SeccionesSlugRoute
-  '/vehiculos/$id': typeof VehiculosIdRoute
-  '/articulos/': typeof ArticulosIndexRoute
-  '/vehiculos/': typeof VehiculosIndexRoute
+  '/auth': typeof AuthRoute
+  '/panel': typeof PanelRoute
+  '/search': typeof SearchRoute
+  '/showroom': typeof ShowroomRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/noticia/$id': typeof NoticiaIdRoute
+  '/seccion/$slug': typeof SeccionSlugRoute
+  '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/ingest': typeof ApiPublicIngestRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/robots.txt': typeof ApiPublicRobotsDottxtRoute
+  '/api/public/sitemap.xml': typeof ApiPublicSitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/buscar': typeof BuscarRoute
-  '/calculadoras': typeof CalculadorasRoute
-  '/comercial': typeof ComercialRoute
-  '/comparador': typeof ComparadorRoute
-  '/comunidad': typeof ComunidadRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/zona-ia': typeof ZonaIaRoute
-  '/articulos/$slug': typeof ArticulosSlugRoute
-  '/secciones/$slug': typeof SeccionesSlugRoute
-  '/vehiculos/$id': typeof VehiculosIdRoute
-  '/articulos': typeof ArticulosIndexRoute
-  '/vehiculos': typeof VehiculosIndexRoute
+  '/auth': typeof AuthRoute
+  '/panel': typeof PanelRoute
+  '/search': typeof SearchRoute
+  '/showroom': typeof ShowroomRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/noticia/$id': typeof NoticiaIdRoute
+  '/seccion/$slug': typeof SeccionSlugRoute
+  '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/ingest': typeof ApiPublicIngestRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/robots.txt': typeof ApiPublicRobotsDottxtRoute
+  '/api/public/sitemap.xml': typeof ApiPublicSitemapDotxmlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/buscar': typeof BuscarRoute
-  '/calculadoras': typeof CalculadorasRoute
-  '/comercial': typeof ComercialRoute
-  '/comparador': typeof ComparadorRoute
-  '/comunidad': typeof ComunidadRoute
-  '/privacidad': typeof PrivacidadRoute
-  '/zona-ia': typeof ZonaIaRoute
-  '/articulos/$slug': typeof ArticulosSlugRoute
-  '/secciones/$slug': typeof SeccionesSlugRoute
-  '/vehiculos/$id': typeof VehiculosIdRoute
-  '/articulos/': typeof ArticulosIndexRoute
-  '/vehiculos/': typeof VehiculosIndexRoute
+  '/auth': typeof AuthRoute
+  '/panel': typeof PanelRoute
+  '/search': typeof SearchRoute
+  '/showroom': typeof ShowroomRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/noticia/$id': typeof NoticiaIdRoute
+  '/seccion/$slug': typeof SeccionSlugRoute
+  '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/ingest': typeof ApiPublicIngestRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/robots.txt': typeof ApiPublicRobotsDottxtRoute
+  '/api/public/sitemap.xml': typeof ApiPublicSitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin'
-    | '/buscar'
-    | '/calculadoras'
-    | '/comercial'
-    | '/comparador'
-    | '/comunidad'
-    | '/privacidad'
-    | '/zona-ia'
-    | '/articulos/$slug'
-    | '/secciones/$slug'
-    | '/vehiculos/$id'
-    | '/articulos/'
-    | '/vehiculos/'
+    | '/auth'
+    | '/panel'
+    | '/search'
+    | '/showroom'
+    | '/news/$slug'
+    | '/noticia/$id'
+    | '/seccion/$slug'
+    | '/api/public/image'
+    | '/api/public/ingest'
+    | '/api/public/media'
+    | '/api/public/robots.txt'
+    | '/api/public/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
-    | '/buscar'
-    | '/calculadoras'
-    | '/comercial'
-    | '/comparador'
-    | '/comunidad'
-    | '/privacidad'
-    | '/zona-ia'
-    | '/articulos/$slug'
-    | '/secciones/$slug'
-    | '/vehiculos/$id'
-    | '/articulos'
-    | '/vehiculos'
+    | '/auth'
+    | '/panel'
+    | '/search'
+    | '/showroom'
+    | '/news/$slug'
+    | '/noticia/$id'
+    | '/seccion/$slug'
+    | '/api/public/image'
+    | '/api/public/ingest'
+    | '/api/public/media'
+    | '/api/public/robots.txt'
+    | '/api/public/sitemap.xml'
   id:
     | '__root__'
     | '/'
-    | '/admin'
-    | '/buscar'
-    | '/calculadoras'
-    | '/comercial'
-    | '/comparador'
-    | '/comunidad'
-    | '/privacidad'
-    | '/zona-ia'
-    | '/articulos/$slug'
-    | '/secciones/$slug'
-    | '/vehiculos/$id'
-    | '/articulos/'
-    | '/vehiculos/'
+    | '/auth'
+    | '/panel'
+    | '/search'
+    | '/showroom'
+    | '/news/$slug'
+    | '/noticia/$id'
+    | '/seccion/$slug'
+    | '/api/public/image'
+    | '/api/public/ingest'
+    | '/api/public/media'
+    | '/api/public/robots.txt'
+    | '/api/public/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
-  BuscarRoute: typeof BuscarRoute
-  CalculadorasRoute: typeof CalculadorasRoute
-  ComercialRoute: typeof ComercialRoute
-  ComparadorRoute: typeof ComparadorRoute
-  ComunidadRoute: typeof ComunidadRoute
-  PrivacidadRoute: typeof PrivacidadRoute
-  ZonaIaRoute: typeof ZonaIaRoute
-  ArticulosSlugRoute: typeof ArticulosSlugRoute
-  SeccionesSlugRoute: typeof SeccionesSlugRoute
-  VehiculosIdRoute: typeof VehiculosIdRoute
-  ArticulosIndexRoute: typeof ArticulosIndexRoute
-  VehiculosIndexRoute: typeof VehiculosIndexRoute
+  AuthRoute: typeof AuthRoute
+  PanelRoute: typeof PanelRoute
+  SearchRoute: typeof SearchRoute
+  ShowroomRoute: typeof ShowroomRoute
+  NewsSlugRoute: typeof NewsSlugRoute
+  NoticiaIdRoute: typeof NoticiaIdRoute
+  SeccionSlugRoute: typeof SeccionSlugRoute
+  ApiPublicImageRoute: typeof ApiPublicImageRoute
+  ApiPublicIngestRoute: typeof ApiPublicIngestRoute
+  ApiPublicMediaRoute: typeof ApiPublicMediaRoute
+  ApiPublicRobotsDottxtRoute: typeof ApiPublicRobotsDottxtRoute
+  ApiPublicSitemapDotxmlRoute: typeof ApiPublicSitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -221,95 +208,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/buscar': {
-      id: '/buscar'
-      path: '/buscar'
-      fullPath: '/buscar'
-      preLoaderRoute: typeof BuscarRouteImport
+    '/panel': {
+      id: '/panel'
+      path: '/panel'
+      fullPath: '/panel'
+      preLoaderRoute: typeof PanelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/calculadoras': {
-      id: '/calculadoras'
-      path: '/calculadoras'
-      fullPath: '/calculadoras'
-      preLoaderRoute: typeof CalculadorasRouteImport
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/comercial': {
-      id: '/comercial'
-      path: '/comercial'
-      fullPath: '/comercial'
-      preLoaderRoute: typeof ComercialRouteImport
+    '/showroom': {
+      id: '/showroom'
+      path: '/showroom'
+      fullPath: '/showroom'
+      preLoaderRoute: typeof ShowroomRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/comparador': {
-      id: '/comparador'
-      path: '/comparador'
-      fullPath: '/comparador'
-      preLoaderRoute: typeof ComparadorRouteImport
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/comunidad': {
-      id: '/comunidad'
-      path: '/comunidad'
-      fullPath: '/comunidad'
-      preLoaderRoute: typeof ComunidadRouteImport
+    '/noticia/$id': {
+      id: '/noticia/$id'
+      path: '/noticia/$id'
+      fullPath: '/noticia/$id'
+      preLoaderRoute: typeof NoticiaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacidad': {
-      id: '/privacidad'
-      path: '/privacidad'
-      fullPath: '/privacidad'
-      preLoaderRoute: typeof PrivacidadRouteImport
+    '/seccion/$slug': {
+      id: '/seccion/$slug'
+      path: '/seccion/$slug'
+      fullPath: '/seccion/$slug'
+      preLoaderRoute: typeof SeccionSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/zona-ia': {
-      id: '/zona-ia'
-      path: '/zona-ia'
-      fullPath: '/zona-ia'
-      preLoaderRoute: typeof ZonaIaRouteImport
+    '/api/public/image': {
+      id: '/api/public/image'
+      path: '/api/public/image'
+      fullPath: '/api/public/image'
+      preLoaderRoute: typeof ApiPublicImageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/articulos/': {
-      id: '/articulos/'
-      path: '/articulos'
-      fullPath: '/articulos/'
-      preLoaderRoute: typeof ArticulosIndexRouteImport
+    '/api/public/ingest': {
+      id: '/api/public/ingest'
+      path: '/api/public/ingest'
+      fullPath: '/api/public/ingest'
+      preLoaderRoute: typeof ApiPublicIngestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/articulos/$slug': {
-      id: '/articulos/$slug'
-      path: '/articulos/$slug'
-      fullPath: '/articulos/$slug'
-      preLoaderRoute: typeof ArticulosSlugRouteImport
+    '/api/public/media': {
+      id: '/api/public/media'
+      path: '/api/public/media'
+      fullPath: '/api/public/media'
+      preLoaderRoute: typeof ApiPublicMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/secciones/$slug': {
-      id: '/secciones/$slug'
-      path: '/secciones/$slug'
-      fullPath: '/secciones/$slug'
-      preLoaderRoute: typeof SeccionesSlugRouteImport
+    '/api/public/robots.txt': {
+      id: '/api/public/robots.txt'
+      path: '/api/public/robots.txt'
+      fullPath: '/api/public/robots.txt'
+      preLoaderRoute: typeof ApiPublicRobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vehiculos/': {
-      id: '/vehiculos/'
-      path: '/vehiculos'
-      fullPath: '/vehiculos/'
-      preLoaderRoute: typeof VehiculosIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vehiculos/$id': {
-      id: '/vehiculos/$id'
-      path: '/vehiculos/$id'
-      fullPath: '/vehiculos/$id'
-      preLoaderRoute: typeof VehiculosIdRouteImport
+    '/api/public/sitemap.xml': {
+      id: '/api/public/sitemap.xml'
+      path: '/api/public/sitemap.xml'
+      fullPath: '/api/public/sitemap.xml'
+      preLoaderRoute: typeof ApiPublicSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -317,19 +297,18 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
-  BuscarRoute: BuscarRoute,
-  CalculadorasRoute: CalculadorasRoute,
-  ComercialRoute: ComercialRoute,
-  ComparadorRoute: ComparadorRoute,
-  ComunidadRoute: ComunidadRoute,
-  PrivacidadRoute: PrivacidadRoute,
-  ZonaIaRoute: ZonaIaRoute,
-  ArticulosSlugRoute: ArticulosSlugRoute,
-  SeccionesSlugRoute: SeccionesSlugRoute,
-  VehiculosIdRoute: VehiculosIdRoute,
-  ArticulosIndexRoute: ArticulosIndexRoute,
-  VehiculosIndexRoute: VehiculosIndexRoute,
+  AuthRoute: AuthRoute,
+  PanelRoute: PanelRoute,
+  SearchRoute: SearchRoute,
+  ShowroomRoute: ShowroomRoute,
+  NewsSlugRoute: NewsSlugRoute,
+  NoticiaIdRoute: NoticiaIdRoute,
+  SeccionSlugRoute: SeccionSlugRoute,
+  ApiPublicImageRoute: ApiPublicImageRoute,
+  ApiPublicIngestRoute: ApiPublicIngestRoute,
+  ApiPublicMediaRoute: ApiPublicMediaRoute,
+  ApiPublicRobotsDottxtRoute: ApiPublicRobotsDottxtRoute,
+  ApiPublicSitemapDotxmlRoute: ApiPublicSitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

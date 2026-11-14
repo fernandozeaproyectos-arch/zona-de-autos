@@ -14,16 +14,366 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      articles: {
+        Row: {
+          body_en: string | null
+          body_es: string | null
+          body_pt: string | null
+          error_msg: string | null
+          fetched_at: number
+          guid: string
+          id: number
+          image_path: string | null
+          image_url: string | null
+          published_at: number | null
+          source_id: number
+          status: string
+          summary_en: string | null
+          summary_es: string
+          summary_pt: string | null
+          title_en: string | null
+          title_es: string
+          title_orig: string | null
+          title_pt: string | null
+          updated_at: number | null
+          url: string
+          url_hash: string
+        }
+        Insert: {
+          body_en?: string | null
+          body_es?: string | null
+          body_pt?: string | null
+          error_msg?: string | null
+          fetched_at?: number
+          guid: string
+          id?: number
+          image_path?: string | null
+          image_url?: string | null
+          published_at?: number | null
+          source_id: number
+          status?: string
+          summary_en?: string | null
+          summary_es?: string
+          summary_pt?: string | null
+          title_en?: string | null
+          title_es: string
+          title_orig?: string | null
+          title_pt?: string | null
+          updated_at?: number | null
+          url: string
+          url_hash: string
+        }
+        Update: {
+          body_en?: string | null
+          body_es?: string | null
+          body_pt?: string | null
+          error_msg?: string | null
+          fetched_at?: number
+          guid?: string
+          id?: number
+          image_path?: string | null
+          image_url?: string | null
+          published_at?: number | null
+          source_id?: number
+          status?: string
+          summary_en?: string | null
+          summary_es?: string
+          summary_pt?: string | null
+          title_en?: string | null
+          title_es?: string
+          title_orig?: string | null
+          title_pt?: string | null
+          updated_at?: number | null
+          url?: string
+          url_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          about: string | null
+          business_model: string | null
+          canonical_id: number | null
+          hq: string | null
+          id: number
+          name: string
+          priority: string | null
+          region: string | null
+          slug: string
+          status_label: string | null
+          verification: string | null
+          website: string | null
+        }
+        Insert: {
+          about?: string | null
+          business_model?: string | null
+          canonical_id?: number | null
+          hq?: string | null
+          id?: number
+          name: string
+          priority?: string | null
+          region?: string | null
+          slug: string
+          status_label?: string | null
+          verification?: string | null
+          website?: string | null
+        }
+        Update: {
+          about?: string | null
+          business_model?: string | null
+          canonical_id?: number | null
+          hq?: string | null
+          id?: number
+          name?: string
+          priority?: string | null
+          region?: string | null
+          slug?: string
+          status_label?: string | null
+          verification?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_aliases: {
+        Row: {
+          alias_name: string
+          company_id: number
+          id: number
+        }
+        Insert: {
+          alias_name: string
+          company_id: number
+          id?: number
+        }
+        Update: {
+          alias_name?: string
+          company_id?: number
+          id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_aliases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      errors: {
+        Row: {
+          created_at: number
+          detail: string
+          id: number
+          scope: string
+          source_id: number | null
+        }
+        Insert: {
+          created_at?: number
+          detail: string
+          id?: number
+          scope: string
+          source_id?: number | null
+        }
+        Update: {
+          created_at?: number
+          detail?: string
+          id?: number
+          scope?: string
+          source_id?: number | null
+        }
+        Relationships: []
+      }
+      partner_messages: {
+        Row: {
+          company: string | null
+          created_at: number
+          email: string
+          id: number
+          message: string
+          name: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: number
+          email: string
+          id?: number
+          message: string
+          name: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: number
+          email?: string
+          id?: number
+          message?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          company: string | null
+          id: number
+          name: string
+          role: string | null
+          slug: string
+        }
+        Insert: {
+          company?: string | null
+          id?: number
+          name: string
+          role?: string | null
+          slug: string
+        }
+        Update: {
+          company?: string | null
+          id?: number
+          name?: string
+          role?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
+      portal_admin_emails: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
+      portal_ingestion_state: {
+        Row: {
+          id: number
+          locked_until: string | null
+        }
+        Insert: {
+          id?: number
+          locked_until?: string | null
+        }
+        Update: {
+          id?: number
+          locked_until?: string | null
+        }
+        Relationships: []
+      }
+      rankings: {
+        Row: {
+          companies_count: number | null
+          criterion: string
+          date_label: string
+          edition: string | null
+          entity: string
+          id: number
+          news_keyword: string
+          period: string | null
+          position: number
+          scope: string
+          source_name: string
+          title: string
+        }
+        Insert: {
+          companies_count?: number | null
+          criterion: string
+          date_label: string
+          edition?: string | null
+          entity: string
+          id?: number
+          news_keyword: string
+          period?: string | null
+          position: number
+          scope?: string
+          source_name: string
+          title: string
+        }
+        Update: {
+          companies_count?: number | null
+          criterion?: string
+          date_label?: string
+          edition?: string | null
+          entity?: string
+          id?: number
+          news_keyword?: string
+          period?: string | null
+          position?: number
+          scope?: string
+          source_name?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      sources: {
+        Row: {
+          active: number
+          created_at: number
+          id: number
+          name: string
+          url: string
+        }
+        Insert: {
+          active?: number
+          created_at?: number
+          id?: number
+          name: string
+          url: string
+        }
+        Update: {
+          active?: number
+          created_at?: number
+          id?: number
+          name?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_portal_ingestion: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      release_portal_ingestion: { Args: never; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +500,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

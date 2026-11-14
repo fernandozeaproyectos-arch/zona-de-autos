@@ -1,0 +1,1 @@
+CREATE POLICY portal_article_media_read ON storage.objects FOR SELECT TO anon,authenticated USING(bucket_id='portal-media' AND EXISTS(SELECT 1 FROM public.articles a WHERE a.status='published' AND a.image_path='/api/public/image?name='||storage.objects.name));

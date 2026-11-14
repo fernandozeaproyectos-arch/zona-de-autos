@@ -1,0 +1,1 @@
+DROP POLICY portal_article_media_read ON storage.objects;

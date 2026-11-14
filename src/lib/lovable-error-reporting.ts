@@ -28,7 +28,7 @@ declare global {
 export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   const safe = new Error(diagnosticSummary(error));
-  safe.name = error instanceof Error ? diagnosticSummary(error).split(" ")[0]! : "Error";
+  safe.name = error instanceof Error ? diagnosticSummary(error).split(" ")[0] || "Error" : "Error";
   safe.stack = diagnosticStack(error);
   const route = diagnosticRoute(window.location.pathname);
   window.__lovableEvents?.captureException?.(
