@@ -29,6 +29,13 @@
       "when": 1794634187094,
       "tag": "0003_portal_media_via_validated_proxy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794634445993,
+      "tag": "0004_restrict_public_sources",
+      "breakpoints": true
     }
   ]
 }
