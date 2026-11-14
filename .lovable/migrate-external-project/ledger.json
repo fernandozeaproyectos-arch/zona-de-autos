@@ -95,7 +95,7 @@
     "source": "Public reading and editorial source CRUD",
     "outcome": "Verify live flows",
     "status": "partially_verified",
-    "next_action": "Owner opens email verification link from /panel with contacto@fernandozea.com; temporary admin and non-admin CRUD and role isolation verified."
+    "next_action": "Owner supplies administrator email and opens its verification link from /panel; temporary admin and non-admin CRUD and role isolation verified."
   },
   {
     "capability": "newsletter",
