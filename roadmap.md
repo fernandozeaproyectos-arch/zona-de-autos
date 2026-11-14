@@ -1,4 +1,5 @@
 # Replacement import
+- [x] Fix missing browser Cloud connection configuration and verify news navigation.
 - [x] Replace old application and assets with ZIP experience.
 - [x] Migrate included schema and filtered records.
 - [x] Preserve RSS ingestion, editorial operations and configure authenticated schedule.

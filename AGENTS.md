@@ -13,3 +13,4 @@
 - Store imported content in Lovable Cloud with original article IDs and asset URLs; public reads use column-scoped publishable access, editorial writes require verified admin roles.
 - Assign editorial roles only from a service-controlled email allowlist after verified email ownership, never from client metadata.
 - Run RSS ingestion via a managed authenticated HTTP schedule every thirty minutes and the same server-only implementation for authorized manual runs.
+- Supply browser Cloud connection defines from build-time VITE settings with a publishable-only fallback in cloud-public-config.ts; deployments missing VITE settings must not break public reads or editorial sign-in.
