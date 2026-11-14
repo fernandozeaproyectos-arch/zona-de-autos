@@ -1,0 +1,114 @@
+[
+  {
+    "capability": "code",
+    "source": "Flask/Jinja templates",
+    "outcome": "Replace application with equivalent TanStack pages",
+    "status": "pending",
+    "next_action": "Replace application with equivalent TanStack pages"
+  },
+  {
+    "capability": "schema",
+    "source": "SQLite; eight tables",
+    "outcome": "Migrate schema to Lovable Cloud",
+    "status": "pending",
+    "next_action": "Migrate schema to Lovable Cloud"
+  },
+  {
+    "capability": "records",
+    "source": "5 articles, 3 sources, 57 ingestion errors",
+    "outcome": "Import filtered records preserving IDs",
+    "status": "pending",
+    "next_action": "Import filtered records preserving IDs"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No identity tables or sign-in code in source",
+    "outcome": "Not applicable; secure editorial access with Cloud auth",
+    "status": "pending",
+    "next_action": "Not applicable; secure editorial access with Cloud auth"
+  },
+  {
+    "capability": "authorization",
+    "source": "Source panel has no access restriction",
+    "outcome": "Protect all editorial operations with admin role",
+    "status": "pending",
+    "next_action": "Protect all editorial operations with admin role"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "94 images and source logos",
+    "outcome": "Upload supplied media to managed assets",
+    "status": "pending",
+    "next_action": "Upload supplied media to managed assets"
+  },
+  {
+    "capability": "external providers",
+    "source": "Google Translate public endpoint and RSS websites",
+    "outcome": "Preserve providers",
+    "status": "pending",
+    "next_action": "Preserve providers"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "news, noticia redirect, sitemap, robots, image URLs",
+    "outcome": "Preserve compatible public paths",
+    "status": "pending",
+    "next_action": "Preserve compatible public paths"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None in source",
+    "outcome": "Not applicable",
+    "status": "pending",
+    "next_action": "Not applicable"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None in source",
+    "outcome": "Not applicable",
+    "status": "pending",
+    "next_action": "Not applicable"
+  },
+  {
+    "capability": "schedules",
+    "source": "RSS each 30 minutes",
+    "outcome": "Recreate scheduled ingestion",
+    "status": "pending",
+    "next_action": "Recreate scheduled ingestion"
+  },
+  {
+    "capability": "secrets",
+    "source": "No source secret configuration",
+    "outcome": "Secure scheduled-job authentication",
+    "status": "pending",
+    "next_action": "Secure scheduled-job authentication"
+  },
+  {
+    "capability": "cutover",
+    "source": "Current published site",
+    "outcome": "Replace and publish after verification",
+    "status": "pending",
+    "next_action": "Replace and publish after verification"
+  },
+  {
+    "capability": "verification",
+    "source": "Public reading and editorial source CRUD",
+    "outcome": "Verify live flows",
+    "status": "pending",
+    "next_action": "Verify live flows"
+  },
+  {
+    "capability": "newsletter",
+    "source": "Source forms have no subscriber persistence or delivery",
+    "outcome": "Preserve forms; report delivery not implemented in source",
+    "status": "pending",
+    "next_action": "Preserve forms; report delivery not implemented in source"
+  },
+  {
+    "capability": "showroom",
+    "source": "Source coming-soon page, no 3D scene",
+    "outcome": "Preserve source placeholder without inventing 3D capability",
+    "status": "pending",
+    "next_action": "Preserve source placeholder without inventing 3D capability"
+  }
+]
