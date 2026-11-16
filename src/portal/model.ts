@@ -23,14 +23,46 @@ export function articleSlug(a: {
   return `${slugify(a.title_en || a.title_orig || a.title_es)}-${a.id}`;
 }
 export function paragraphs(a: { body_es: string | null; summary_es: string }) {
+  let content: string[] = [];
   try {
     const p: unknown = JSON.parse(a.body_es || "[]");
-    return Array.isArray(p) && p.length
-      ? p.filter((x): x is string => typeof x === "string")
-      : [a.summary_es];
+    if (Array.isArray(p)) content = p.filter((x): x is string => typeof x === "string");
+    else if (typeof p === "string") content = [p];
   } catch {
-    return [a.summary_es];
+    if (a.body_es) content = [a.body_es];
   }
+  if (!content.length) content = [a.summary_es];
+  return content
+    .flatMap((text) => text.split(/\n+/).flatMap(splitEditorialParagraph))
+    .filter(Boolean);
+}
+
+export function splitEditorialParagraph(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  if (trimmed.length <= 850) return [trimmed];
+  const sentences = trimmed.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡“«])/u);
+  const result: string[] = [];
+  let current = "";
+  for (const sentence of sentences) {
+    if (current && current.length + sentence.length + 1 > 650) {
+      result.push(current);
+      current = "";
+    }
+    current += `${current ? " " : ""}${sentence}`;
+  }
+  if (current) result.push(current);
+  return result;
+}
+
+export function isArticleHeading(text: string) {
+  return (
+    text.length > 4 &&
+    text.length <= 90 &&
+    /^[A-ZÁÉÍÓÚÑ]/u.test(text) &&
+    !/[.!?:;]$/.test(text) &&
+    !/https?:\/\//.test(text)
+  );
 }
 export const sectionNames: Record<string, string> = {
   lanzamientos: "Lanzamientos",

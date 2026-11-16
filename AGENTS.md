@@ -12,5 +12,5 @@
 - Keep the replacement portal in src/portal and its content pages in TanStack file routes; the imported Python templates are reference material, not a deployable Python service.
 - Store imported content in Lovable Cloud with original article IDs and asset URLs; public reads use column-scoped publishable access, editorial writes require verified admin roles.
 - Assign editorial roles only from a service-controlled email allowlist after verified email ownership, never from client metadata.
-- Run web-source news generation via the existing managed authenticated HTTP schedule every thirty minutes and the same server-only implementation for authorized manual runs. RSS ingestion is disabled by user instruction.
+- News is drafted and published from Codex with source attribution, a lead, readable paragraphs, useful section headings and checked cover images. RSS and automatic Lovable AI generation are disabled by user instruction. Do not claim recurring Codex execution unless a durable Codex scheduler is actually configured and verified.
 - Supply browser Cloud connection defines from build-time VITE settings with a publishable-only fallback in cloud-public-config.ts; deployments missing VITE settings must not break public reads or editorial sign-in.

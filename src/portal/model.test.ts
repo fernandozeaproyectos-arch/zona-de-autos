@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { articleSlug, inSection, paragraphs } from "./model";
+import { articleSlug, inSection, paragraphs, isArticleHeading } from "./model";
 import { onTopic, normalizeUrl } from "./ingest-policy";
-import { newsIntervalMinutes } from "./news-web-policy";
 describe("imported source behavior", () => {
   it("preserves article identifiers in canonical URLs", () => {
     expect(
@@ -17,9 +16,6 @@ describe("imported source behavior", () => {
     expect(normalizeUrl("http://example.com/car?utm_source=x&edition=2026#main")).toBe(
       "https://example.com/car?edition=2026",
     );
-  });
-  it("runs the web news engine every thirty minutes", () => {
-    expect(newsIntervalMinutes).toBe(30);
   });
   it("preserves motorsport exclusion", () => {
     expect(onTopic("Fórmula 1 nuevo monoplaza", "")).toBe(false);
@@ -41,5 +37,24 @@ describe("imported source behavior", () => {
       "Primero",
       "Segundo",
     ]);
+  });
+  it("separates legacy text walls without losing sentences", () => {
+    const sentences = Array.from(
+      { length: 20 },
+      (_, i) => `Esta es la frase ${i} de una noticia que debe conservarse completa.`,
+    );
+    const blocks = paragraphs({
+      body_es: JSON.stringify([sentences.join(" ")]),
+      summary_es: "Resumen",
+    });
+    expect(blocks.length).toBeGreaterThan(1);
+    expect(blocks.join(" ")).toBe(sentences.join(" "));
+  });
+  it("renders plain text and line breaks instead of silently replacing them with a summary", () => {
+    expect(
+      paragraphs({ body_es: "Primer párrafo.\n\nSegundo párrafo.", summary_es: "Resumen" }),
+    ).toEqual(["Primer párrafo.", "Segundo párrafo."]);
+    expect(isArticleHeading("Qué cambia en el mantenimiento")).toBe(true);
+    expect(isArticleHeading("Una frase completa termina aquí.")).toBe(false);
   });
 });

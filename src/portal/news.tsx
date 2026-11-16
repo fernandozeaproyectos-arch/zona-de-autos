@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ArrowDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type Article, paragraphs } from "./model";
+import { type Article, paragraphs, isArticleHeading } from "./model";
 export function NewsCards({ articles }: { articles: Article[] }) {
   return (
     <div className="cards">
@@ -11,10 +11,7 @@ export function NewsCards({ articles }: { articles: Article[] }) {
           <img className="thumb" src={a.image_path || ""} alt={a.title_es} loading="lazy" />
           <div className="txt">
             <h3>{a.title_es}</h3>
-            <span className="meta">
-              {a.summary_es.slice(0, 120)}
-              {a.summary_es.length > 120 ? "…" : ""}
-            </span>
+            <span className="meta">{a.summary_es}</span>
             <span className="read">
               <ArrowDownRight size={14} />
               Leer
@@ -39,14 +36,12 @@ export function Carousel({ articles }: { articles: Article[] }) {
     <section className="heroslider" aria-label="Destacadas" aria-roledescription="carrusel">
       <Link to="/news/$slug" params={{ slug: a.slug }} className="hslide-link">
         <img src={a.image_path || ""} alt={a.title_es} />
-        <div className="hslide-shade" />
         <div className="hslide-content">
           <div className="hslide-kicker">
-            <span>EN VIVO</span>
-            {a.summary_es.slice(0, 80)}
-            {a.summary_es.length > 80 ? "…" : ""}
+            <span>DESTACADA</span>
           </div>
           <h1 className="hslide-title">{a.title_es}</h1>
+          <p className="hslide-summary">{a.summary_es}</p>
         </div>
       </Link>
       <span className="hslider-count">
@@ -117,10 +112,10 @@ export function ArticleView({ article: a }: { article: Article }) {
     <article className="art">
       <div className="fullbleed">
         <img src={a.image_path || ""} alt={a.title_es} />
-        <div className="shade" />
         <h1>{a.title_es}</h1>
       </div>
       <div className="inner">
+        <p className="cover-caption">Imagen de la información de origen: {a.source_name}.</p>
         <div className="article-byline">
           {a.source_name} ·{" "}
           {new Date((a.published_at || a.fetched_at) * 1000).toLocaleDateString("es-CO", {
@@ -128,7 +123,11 @@ export function ArticleView({ article: a }: { article: Article }) {
           })}
         </div>
         {paragraphs(a).map((p, i) =>
-          p.startsWith("“") || p.startsWith('"') || p.startsWith("«") ? (
+          i > 0 && isArticleHeading(p) ? (
+            <h2 className="article-subheading" key={i}>
+              {p}
+            </h2>
+          ) : p.startsWith("“") || p.startsWith('"') || p.startsWith("«") ? (
             <blockquote key={i}>{p}</blockquote>
           ) : (
             <p key={i} className={i === 0 ? "lead-para" : "body"}>

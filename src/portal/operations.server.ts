@@ -3,7 +3,7 @@ import { backendFetch } from "./backend-fetch.server.ts";
 
 type Settings = Record<string, string | undefined>;
 const tables = ["articles", "sources", "companies", "company_aliases", "people", "rankings"];
-const actions = ["health", "select", "insert", "update", "delete", "generate"];
+const actions = ["health", "select", "insert", "update", "delete"];
 const json = (status: number, body: unknown) =>
   Response.json(body, {
     status,
@@ -70,32 +70,25 @@ export async function handleOperations(request: Request, settings: Settings): Pr
     return json(400, { error: "Invalid JSON object" });
   }
   const action = input["action"];
+  if (action === "generate")
+    return json(410, {
+      error:
+        "Automatic generation is disabled. Editorial content is written and published from Codex.",
+    });
   if (typeof action !== "string" || !actions.includes(action))
     return json(400, { error: "Unknown action" });
   const backendReady = Boolean(settings["SUPABASE_URL"] && settings["SUPABASE_SERVICE_ROLE_KEY"]);
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 3,
+      version: 4,
       backendConfigured: backendReady,
-      newsEngine: "web",
-      intervalMinutes: 30,
+      newsEngine: "codex-editorial",
+      automaticGeneration: false,
       tables,
       actions,
     });
   if (!backendReady) return json(503, { error: "Lovable Cloud server credentials unavailable" });
-  if (action === "generate") {
-    const { cloudAdmin } = await import("./cloud-admin.server");
-    const { generateNews } = await import("./news-web.server");
-    try {
-      return json(200, await generateNews(cloudAdmin()));
-    } catch (error) {
-      return json(502, {
-        error: "News generation failed",
-        failureCode: databaseFailureCode(error),
-      });
-    }
-  }
   const table = input["table"];
   if (typeof table !== "string" || !tables.includes(table))
     return json(403, { error: "Table not allowed" });

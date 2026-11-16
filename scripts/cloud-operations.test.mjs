@@ -18,6 +18,10 @@ test("missing token fails closed", async () =>
   assert.equal((await handleOperations(request({}), {})).status, 503));
 test("invalid credentials fail", async () =>
   assert.equal((await handleOperations(request({}, "wrong"), settings)).status, 401));
+test("the retired automatic generation action cannot run", async () => {
+  const response = await handleOperations(request({ action: "generate" }), settings);
+  assert.equal(response.status, 410);
+});
 test("health reports missing backend without revealing secrets", async () => {
   const result = await handleOperations(request({ action: "health" }), {
     ZONA_OPERATIONS_TOKEN: token,

@@ -2,17 +2,16 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Plus, Play, Pause, Trash2, RefreshCw } from "lucide-react";
+import { Plus, Play, Pause, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "./layout";
-import { getPanel, changeSource, runIngestion } from "./functions";
+import { getPanel, changeSource } from "./functions";
 export function Editorial() {
   const session = useSession();
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
-  const change = useServerFn(changeSource),
-    run = useServerFn(runIngestion);
+  const change = useServerFn(changeSource);
   const panel = useQuery({
     queryKey: ["panel", session?.user.id],
     queryFn: () => getPanel(),
@@ -150,11 +149,11 @@ export function Editorial() {
               </form>
             </section>
             <section className="panel-sec">
-              <h2>Lectura manual</h2>
-              <Button disabled={busy} onClick={() => act(() => run())}>
-                <RefreshCw className={busy ? "animate-spin" : ""} />
-                {busy ? "Buscando…" : "Ejecutar búsqueda ahora"}
-              </Button>
+              <h2>Publicación editorial</h2>
+              <p>
+                Las noticias se redactan, revisan y publican desde Codex. La generación automática
+                está desactivada.
+              </p>
             </section>
             <section className="panel-sec">
               <h2>Últimas inserciones</h2>

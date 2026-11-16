@@ -31,11 +31,11 @@ node scripts/cloud-operations.mjs /ruta/al/archivo.json
 
 Permite `select`, `insert`, `update`, `delete` en `articles`, `sources`, `companies`, `company_aliases`, `people` y `rankings`. Actualizar y borrar exige `id` y `confirm: true`; insertar y actualizar exige un objeto `data`. No permite modificar roles ni ejecutar SQL libre. Las columnas y restricciones siguen siendo las del esquema real. No imprime claves ni errores internos del backend.
 
-La acción autenticada `generate` ejecuta el nuevo motor de noticias web. El endpoint `/api/public/ingest` conserva su autenticación para reutilizar el trabajo programado de treinta minutos; ahora ejecuta generación web y no RSS. La programación se realiza en el servidor de Lovable, no manteniendo abierto este chat. La configuración previa figura como programada en el registro de migración; su ejecución real en producción debe verificarse en Jobs. No se ha creado un segundo programador ni se ha confirmado una ejecución periódica solo por subir este código.
+La redacción ahora se realiza con la IA de Codex en este chat, seguida de publicación mediante `insert` o `update`. La antigua acción `generate` y el endpoint de ingesta responden HTTP 410 tras desplegar esta versión: no llaman a la IA de Lovable ni ejecutan RSS. No elimines `LOVABLE_API_KEY`, ya que podría usarse para otras funciones del proyecto.
 
-El motor necesita el secreto interno `LOVABLE_API_KEY`, lee las webs de las fuentes activas, exige fecha de publicación de los últimos siete días, resume con IA en español, inglés y portugués, conserva la fuente y guarda la imagen antes de publicar. No inventa noticias cuando no encuentra novedades elegibles. Los errores quedan en la tabla `errors` con alcance `news_web`.
+Los artículos deben conservar fuentes, fechas reales, una entradilla, párrafos legibles, subtítulos útiles e imágenes correspondientes al tema. No presentar una reescritura de una noticia existente como una noticia nueva. Las imágenes de portada deben revisarse visualmente antes de publicar.
 
-Ejemplo de ejecución desde Codex, guardado en un archivo JSON fuera del repositorio: `{"action":"generate"}`. El cliente permite hasta 150 segundos por ejecución. Modificar esquemas y desplegar funciones sigue requiriendo el mecanismo de despliegue de Lovable.
+No hay un programador de tareas de Codex disponible en esta sesión. No se ha configurado ni verificado que Codex redacte automáticamente cada treinta minutos. El antiguo trabajo de Lovable puede seguir intentando invocar la ruta retirada, pero no generará artículos con esta versión.
 
 ## Pruebas locales
 
