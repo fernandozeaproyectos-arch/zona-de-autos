@@ -6,9 +6,9 @@ export const Route = createFileRoute("/api/public/ingest")({
       POST: async ({ request }) => {
         const failure = await authenticateCronRequest(request);
         if (failure) return failure;
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { ingestAll } = await import("@/portal/ingest.server");
-        return Response.json(await ingestAll(supabaseAdmin));
+        const { cloudAdmin } = await import("@/portal/cloud-admin.server");
+        const { generateNews } = await import("@/portal/news-web.server");
+        return Response.json(await generateNews(cloudAdmin()));
       },
     },
   },

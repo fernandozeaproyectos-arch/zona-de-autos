@@ -31,7 +31,11 @@ node scripts/cloud-operations.mjs /ruta/al/archivo.json
 
 Permite `select`, `insert`, `update`, `delete` en `articles`, `sources`, `companies`, `company_aliases`, `people` y `rankings`. Actualizar y borrar exige `id` y `confirm: true`; insertar y actualizar exige un objeto `data`. No permite modificar roles ni ejecutar SQL libre. Las columnas y restricciones siguen siendo las del esquema real. No imprime claves ni errores internos del backend.
 
-Modificar esquemas, desplegar funciones y ejecutar RSS son operaciones distintas; no quedan habilitadas por este conector de datos. El RSS existente mantiene su autenticación propia.
+La acción autenticada `generate` ejecuta el nuevo motor de noticias web. El endpoint `/api/public/ingest` conserva su autenticación para reutilizar el trabajo programado de treinta minutos; ahora ejecuta generación web y no RSS. La programación se realiza en el servidor de Lovable, no manteniendo abierto este chat. La configuración previa figura como programada en el registro de migración; su ejecución real en producción debe verificarse en Jobs. No se ha creado un segundo programador ni se ha confirmado una ejecución periódica solo por subir este código.
+
+El motor necesita el secreto interno `LOVABLE_API_KEY`, lee las webs de las fuentes activas, exige fecha de publicación de los últimos siete días, resume con IA en español, inglés y portugués, conserva la fuente y guarda la imagen antes de publicar. No inventa noticias cuando no encuentra novedades elegibles. Los errores quedan en la tabla `errors` con alcance `news_web`.
+
+Ejemplo de ejecución desde Codex, guardado en un archivo JSON fuera del repositorio: `{"action":"generate"}`. El cliente permite hasta 150 segundos por ejecución. Modificar esquemas y desplegar funciones sigue requiriendo el mecanismo de despliegue de Lovable.
 
 ## Pruebas locales
 

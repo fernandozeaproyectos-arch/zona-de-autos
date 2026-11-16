@@ -51,7 +51,7 @@ export function Editorial() {
         panel.data && (
           <>
             <section className="panel-sec">
-              <h2>Fuentes RSS</h2>
+              <h2>Fuentes de noticias</h2>
               <div className="table-scroll">
                 <table>
                   <thead>
@@ -140,7 +140,7 @@ export function Editorial() {
                   aria-label="URL de la fuente"
                   name="url"
                   type="url"
-                  placeholder="https://…/rss"
+                  placeholder="https://sitio-de-noticias.com"
                   required
                 />
                 <Button disabled={busy}>

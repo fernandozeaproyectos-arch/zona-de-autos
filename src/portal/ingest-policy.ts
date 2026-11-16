@@ -99,4 +99,3 @@ export function normalizeUrl(input: string) {
   for (const k of [...u.searchParams.keys()]) if (k.startsWith("utm_")) u.searchParams.delete(k);
   return u.toString();
 }
-export const rssIntervalMinutes = 30;

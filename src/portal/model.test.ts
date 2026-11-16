@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { articleSlug, inSection, paragraphs } from "./model";
-import { onTopic, normalizeUrl, rssIntervalMinutes } from "./ingest-policy";
+import { onTopic, normalizeUrl } from "./ingest-policy";
+import { newsIntervalMinutes } from "./news-web-policy";
 describe("imported source behavior", () => {
   it("preserves article identifiers in canonical URLs", () => {
     expect(
@@ -17,8 +18,8 @@ describe("imported source behavior", () => {
       "https://example.com/car?edition=2026",
     );
   });
-  it("preserves RSS interval", () => {
-    expect(rssIntervalMinutes).toBe(30);
+  it("runs the web news engine every thirty minutes", () => {
+    expect(newsIntervalMinutes).toBe(30);
   });
   it("preserves motorsport exclusion", () => {
     expect(onTopic("Fórmula 1 nuevo monoplaza", "")).toBe(false);

@@ -143,7 +143,7 @@ export const runIngestion = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (!admin) throw new Error("Acceso denegado.");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { ingestAll } = await import("./ingest.server");
-    return ingestAll(supabaseAdmin);
+    const { cloudAdmin } = await import("./cloud-admin.server");
+    const { generateNews } = await import("./news-web.server");
+    return generateNews(cloudAdmin());
   });

@@ -1,11 +1,14 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { backendFetch } from "./backend-fetch.server.ts";
 
 type Settings = Record<string, string | undefined>;
 const tables = ["articles", "sources", "companies", "company_aliases", "people", "rankings"];
-const actions = ["health", "select", "insert", "update", "delete"];
-const json = (status: number, body: unknown) => Response.json(body, {
-  status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
-});
+const actions = ["health", "select", "insert", "update", "delete", "generate"];
+const json = (status: number, body: unknown) =>
+  Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+  });
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -55,35 +58,82 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       }
       chunks.push(part.value);
     }
-  } catch { return json(400, { error: "Cannot read request" }); }
+  } catch {
+    return json(400, { error: "Cannot read request" });
+  }
   let input: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     if (!isObject(parsed)) throw new Error();
     input = parsed;
-  } catch { return json(400, { error: "Invalid JSON object" }); }
+  } catch {
+    return json(400, { error: "Invalid JSON object" });
+  }
   const action = input["action"];
-  if (typeof action !== "string" || !actions.includes(action)) return json(400, { error: "Unknown action" });
+  if (typeof action !== "string" || !actions.includes(action))
+    return json(400, { error: "Unknown action" });
   const backendReady = Boolean(settings["SUPABASE_URL"] && settings["SUPABASE_SERVICE_ROLE_KEY"]);
-  if (action === "health") return json(200, { ok: true, version: 2, backendConfigured: backendReady, tables, actions });
+  if (action === "health")
+    return json(200, {
+      ok: true,
+      version: 3,
+      backendConfigured: backendReady,
+      newsEngine: "web",
+      intervalMinutes: 30,
+      tables,
+      actions,
+    });
   if (!backendReady) return json(503, { error: "Lovable Cloud server credentials unavailable" });
+  if (action === "generate") {
+    const { cloudAdmin } = await import("./cloud-admin.server");
+    const { generateNews } = await import("./news-web.server");
+    try {
+      return json(200, await generateNews(cloudAdmin()));
+    } catch (error) {
+      return json(502, {
+        error: "News generation failed",
+        failureCode: databaseFailureCode(error),
+      });
+    }
+  }
   const table = input["table"];
-  if (typeof table !== "string" || !tables.includes(table)) return json(403, { error: "Table not allowed" });
+  if (typeof table !== "string" || !tables.includes(table))
+    return json(403, { error: "Table not allowed" });
   let url: URL;
   try {
     const base = new URL(settings["SUPABASE_URL"]!);
-    if (base.protocol !== "https:" || base.username || base.password || base.pathname !== "/" || base.search || base.hash) throw new Error();
+    if (
+      base.protocol !== "https:" ||
+      base.username ||
+      base.password ||
+      base.pathname !== "/" ||
+      base.search ||
+      base.hash
+    )
+      throw new Error();
     url = new URL(`/rest/v1/${table}`, base);
-  } catch { return json(503, { error: "Invalid Cloud backend origin" }); }
+  } catch {
+    return json(503, { error: "Invalid Cloud backend origin" });
+  }
   const id = input["id"];
   if (id !== undefined) {
-    if ((typeof id !== "string" && typeof id !== "number") || String(id).length === 0 || String(id).length > 200)
+    if (
+      (typeof id !== "string" && typeof id !== "number") ||
+      String(id).length === 0 ||
+      String(id).length > 200
+    )
       return json(400, { error: "Invalid row id" });
     url.searchParams.set("id", `eq.${id}`);
   }
-  if ((action === "update" || action === "delete") && (id === undefined || input["confirm"] !== true))
+  if (
+    (action === "update" || action === "delete") &&
+    (id === undefined || input["confirm"] !== true)
+  )
     return json(400, { error: "A row id and confirm: true are required" });
-  if ((action === "insert" || action === "update") && (!isObject(input["data"]) || !Object.keys(input["data"]).length))
+  if (
+    (action === "insert" || action === "update") &&
+    (!isObject(input["data"]) || !Object.keys(input["data"]).length)
+  )
     return json(400, { error: "A nonempty data object is required" });
   if (action === "select") {
     const limit = input["limit"] ?? 20;
@@ -93,21 +143,38 @@ export async function handleOperations(request: Request, settings: Settings): Pr
     url.searchParams.set("select", "*");
   }
   const key = settings["SUPABASE_SERVICE_ROLE_KEY"]!;
-  const headers = new Headers({ apikey: key, "Content-Type": "application/json", Prefer: "return=representation" });
+  const headers = new Headers({
+    apikey: key,
+    "Content-Type": "application/json",
+    Prefer: "return=representation",
+  });
   // Modern sb_secret_ keys are opaque API keys, not bearer JWTs.
   if (!key.startsWith("sb_secret_")) headers.set("Authorization", `Bearer ${key}`);
-  const method = action === "select" ? "GET" : action === "insert" ? "POST" : action === "update" ? "PATCH" : "DELETE";
+  const method =
+    action === "select"
+      ? "GET"
+      : action === "insert"
+        ? "POST"
+        : action === "update"
+          ? "PATCH"
+          : "DELETE";
   try {
     // Match the existing Cloud SDK: runtime fetch wrappers expect a string or Request.
-    const response = await fetch(url.href, {
-      method, headers, redirect: "error", signal: AbortSignal.timeout(20000),
+    const response = await backendFetch(url.href, {
+      method,
+      headers,
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
       ...(method === "POST" || method === "PATCH" ? { body: JSON.stringify(input["data"]) } : {}),
     });
-    if (!response.ok) return json(502, { error: "Database rejected operation", backendStatus: response.status });
+    if (!response.ok)
+      return json(502, { error: "Database rejected operation", backendStatus: response.status });
     const text = await response.text();
     try {
       return json(200, { data: text ? JSON.parse(text) : null });
-    } catch { return json(502, { error: "Database returned an invalid JSON response" }); }
+    } catch {
+      return json(502, { error: "Database returned an invalid JSON response" });
+    }
   } catch (error) {
     return json(502, { error: "Database request failed", failureCode: databaseFailureCode(error) });
   }
