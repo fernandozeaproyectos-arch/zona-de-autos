@@ -1,4 +1,8 @@
 import { readFile } from "node:fs/promises";
+import * as http from "node:http";
+
+// Node 24+: honor the managed environment's proxy and credential injection.
+if (typeof http.setGlobalProxyFromEnv === "function") http.setGlobalProxyFromEnv();
 
 try {
   const origin = process.env.ZONA_OPERATIONS_ORIGIN;
