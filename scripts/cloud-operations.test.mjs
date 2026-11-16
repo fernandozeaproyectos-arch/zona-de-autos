@@ -35,7 +35,9 @@ test("rejects malformed payloads and unsupported actions", async () => {
 });
 test("database calls use internal credentials, filter by id, and refuse redirects", async () => {
   const previous = globalThis.fetch;
-  globalThis.fetch = async (url, options) => {
+  globalThis.fetch = async (input, options) => {
+    assert.equal(typeof input, "string");
+    const url = new URL(input);
     assert.equal(url.pathname, "/rest/v1/articles");
     assert.equal(url.searchParams.get("id"), "eq.123");
     assert.equal(options.headers.get("apikey"), "sb_secret_test");

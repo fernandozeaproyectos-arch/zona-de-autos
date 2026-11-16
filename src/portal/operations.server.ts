@@ -76,12 +76,15 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (!key.startsWith("sb_secret_")) headers.set("Authorization", `Bearer ${key}`);
   const method = action === "select" ? "GET" : action === "insert" ? "POST" : action === "update" ? "PATCH" : "DELETE";
   try {
-    const response = await fetch(url, {
+    // Match the existing Cloud SDK: runtime fetch wrappers expect a string or Request.
+    const response = await fetch(url.href, {
       method, headers, redirect: "error", signal: AbortSignal.timeout(20000),
       ...(method === "POST" || method === "PATCH" ? { body: JSON.stringify(input["data"]) } : {}),
     });
     if (!response.ok) return json(502, { error: "Database rejected operation", backendStatus: response.status });
     const text = await response.text();
-    return json(200, { data: text ? JSON.parse(text) : null });
+    try {
+      return json(200, { data: text ? JSON.parse(text) : null });
+    } catch { return json(502, { error: "Database returned an invalid JSON response" }); }
   } catch { return json(502, { error: "Database request failed" }); }
 }
