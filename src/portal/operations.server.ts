@@ -9,6 +9,28 @@ const json = (status: number, body: unknown) => Response.json(body, {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
+// Return only fixed categories, never an exception message, URL or credentials.
+export function databaseFailureCode(error: unknown): string {
+  const parts: string[] = [];
+  let current = error;
+  for (let i = 0; i < 3 && isObject(current); i++) {
+    for (const key of ["name", "code", "message"]) {
+      if (typeof current[key] === "string") parts.push(current[key] as string);
+    }
+    current = current["cause"];
+  }
+  const description = parts.join(" ").toLowerCase();
+  if (/timeout|timedout|etimedout/.test(description)) return "timeout";
+  if (/redirect/.test(description)) return "redirect";
+  if (/enotfound|eai_again|dns|resolve/.test(description)) return "dns";
+  if (/certificate|tls|ssl/.test(description)) return "tls";
+  if (/denied|not allowed|forbidden|blocked/.test(description)) return "network_policy";
+  if (/signal|abort/.test(description)) return "request_signal";
+  if (/econnrefused|econnreset|network|fetch failed|connect/.test(description)) return "connection";
+  if (/url|invalid.*input|requestinit/.test(description)) return "request_format";
+  return "unclassified";
+}
+
 export async function handleOperations(request: Request, settings: Settings): Promise<Response> {
   const secret = settings["ZONA_OPERATIONS_TOKEN"];
   if (!secret || secret.length < 32) return json(503, { error: "Connector token not configured" });
@@ -43,7 +65,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   const action = input["action"];
   if (typeof action !== "string" || !actions.includes(action)) return json(400, { error: "Unknown action" });
   const backendReady = Boolean(settings["SUPABASE_URL"] && settings["SUPABASE_SERVICE_ROLE_KEY"]);
-  if (action === "health") return json(200, { ok: true, backendConfigured: backendReady, tables, actions });
+  if (action === "health") return json(200, { ok: true, version: 2, backendConfigured: backendReady, tables, actions });
   if (!backendReady) return json(503, { error: "Lovable Cloud server credentials unavailable" });
   const table = input["table"];
   if (typeof table !== "string" || !tables.includes(table)) return json(403, { error: "Table not allowed" });
@@ -86,5 +108,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
     try {
       return json(200, { data: text ? JSON.parse(text) : null });
     } catch { return json(502, { error: "Database returned an invalid JSON response" }); }
-  } catch { return json(502, { error: "Database request failed" }); }
+  } catch (error) {
+    return json(502, { error: "Database request failed", failureCode: databaseFailureCode(error) });
+  }
 }

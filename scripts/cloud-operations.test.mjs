@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { handleOperations } from "../src/portal/operations.server.ts";
+import { handleOperations, databaseFailureCode } from "../src/portal/operations.server.ts";
 
 const token = "test-abcdefghijklmnopqrstuvwxyz-123456";
 const settings = { ZONA_OPERATIONS_TOKEN: token, SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test" };
@@ -58,5 +58,17 @@ test("backend error details never leak", async () => {
     const result = await handleOperations(request({ action: "select", table: "articles" }), settings);
     assert.equal(result.status, 502);
     assert.equal((await result.text()).includes("private database details"), false);
+  } finally { globalThis.fetch = previous; }
+});
+test("network diagnostics categorize nested errors without exposing their text", async () => {
+  assert.equal(databaseFailureCode(new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } })), "dns");
+  assert.equal(databaseFailureCode(new Error("certificate rejected")), "tls");
+  const previous = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("Network blocked: secret-key-do-not-expose"); };
+  try {
+    const result = await handleOperations(request({ action: "select", table: "articles" }), settings);
+    const body = await result.json();
+    assert.equal(body.failureCode, "network_policy");
+    assert.equal(JSON.stringify(body).includes("secret-key-do-not-expose"), false);
   } finally { globalThis.fetch = previous; }
 });
