@@ -52,6 +52,10 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const url = new URL(request.url);
+      if (url.pathname === "/api/cloud-operations") {
+        const { handleOperations } = await import("./portal/operations.server");
+        return await handleOperations(request, process.env);
+      }
       if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
         url.pathname = `/api/public${url.pathname}`;
         request = new Request(url, request);
