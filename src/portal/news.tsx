@@ -35,6 +35,9 @@ export function Carousel({ articles }: { articles: Article[] }) {
   const listRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(0);
+  const mouseStart = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const changeSlide = (direction: number) =>
     setIndex((value) => (slides.length ? (value + direction + slides.length) % slides.length : 0));
   const [edges, setEdges] = useState({ top: true, bottom: true });
@@ -71,7 +74,62 @@ export function Carousel({ articles }: { articles: Article[] }) {
   return (
     <section className="home-spotlight" aria-label="Noticias de portada">
       <div
-        className="heroslider"
+        className={`heroslider${dragging ? " is-dragging" : ""}`}
+        onDragStart={(event) => event.preventDefault()}
+        onPointerDown={(event) => {
+          if (
+            event.pointerType !== "mouse" ||
+            event.button !== 0 ||
+            (event.target as HTMLElement).closest("button")
+          )
+            return;
+          swiped.current = 0;
+          mouseStart.current = { x: event.clientX, y: event.clientY, moved: false };
+        }}
+        onPointerMove={(event) => {
+          const start = mouseStart.current;
+          if (!start || event.pointerType !== "mouse") return;
+          const dx = event.clientX - start.x,
+            dy = event.clientY - start.y;
+          if (!start.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+            start.moved = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
+          }
+          if (start.moved) {
+            event.preventDefault();
+            setDragOffset(Math.max(-36, Math.min(36, dx * 0.2)));
+          }
+        }}
+        onPointerUp={(event) => {
+          const start = mouseStart.current;
+          mouseStart.current = null;
+          setDragging(false);
+          setDragOffset(0);
+          if (!start) return;
+          if (start.moved) {
+            swiped.current = Date.now() + 500;
+            const dx = event.clientX - start.x,
+              dy = event.clientY - start.y;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3)
+              changeSlide(dx < 0 ? 1 : -1);
+          }
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        }}
+        onPointerCancel={() => {
+          mouseStart.current = null;
+          setDragging(false);
+          setDragOffset(0);
+        }}
+        onLostPointerCapture={() => {
+          mouseStart.current = null;
+          setDragging(false);
+          setDragOffset(0);
+        }}
+        onPointerLeave={() => {
+          if (!mouseStart.current?.moved) mouseStart.current = null;
+        }}
         role="region"
         tabIndex={0}
         aria-label="Destacadas"
@@ -112,15 +170,26 @@ export function Carousel({ articles }: { articles: Article[] }) {
           }
         }}
       >
-        <Link to="/news/$slug" params={{ slug: a.slug }} className="hslide-link">
-          <div className="hslide-content">
+        <Link
+          to="/news/$slug"
+          params={{ slug: a.slug }}
+          className="hslide-link"
+          draggable={false}
+          style={{ transform: `translate3d(${dragOffset}px,0,0)` }}
+        >
+          <div className="hslide-content" key={`headline-${a.id}`}>
             <div className="hslide-kicker">
               <span>DESTACADO</span>
             </div>
             <h1 className="hslide-title">{a.title_es}</h1>
             <p className="hslide-summary">{a.summary_es}</p>
           </div>
-          <img src={a.image_path || a.image_url || ""} alt={a.title_es} fetchPriority="high" />
+          <img
+            key={`cover-${a.id}`}
+            src={a.image_path || a.image_url || ""}
+            alt={a.title_es}
+            fetchPriority="high"
+          />
         </Link>
         <span className="hslider-count" aria-live="polite" aria-atomic="true">
           PORTADA · {String(current + 1).padStart(2, "0")}/{slides.length}
