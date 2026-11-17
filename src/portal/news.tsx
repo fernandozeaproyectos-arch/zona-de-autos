@@ -29,6 +29,10 @@ export function Carousel({ articles }: { articles: Article[] }) {
   const current = slides.length ? index % slides.length : 0;
   const a = slides[current];
   const listRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(0);
+  const changeSlide = (direction: number) =>
+    setIndex((value) => (slides.length ? (value + direction + slides.length) % slides.length : 0));
   const [edges, setEdges] = useState({ top: true, bottom: true });
   useEffect(() => {
     const list = listRef.current;
@@ -61,7 +65,48 @@ export function Carousel({ articles }: { articles: Article[] }) {
   if (!a) return null;
   return (
     <section className="home-spotlight" aria-label="Noticias de portada">
-      <div className="heroslider" aria-label="Destacadas" aria-roledescription="carrusel">
+      <div
+        className="heroslider"
+        role="region"
+        tabIndex={0}
+        aria-label="Destacadas"
+        aria-roledescription="carrusel"
+        aria-keyshortcuts="ArrowLeft ArrowRight"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            changeSlide(event.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          swiped.current = 0;
+          touchStart.current =
+            event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          const touch = event.changedTouches[0];
+          if (!start || !touch) return;
+          const dx = touch.clientX - start.x,
+            dy = touch.clientY - start.y;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            swiped.current = Date.now() + 500;
+            changeSlide(dx < 0 ? 1 : -1);
+          }
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
+        }}
+        onClickCapture={(event) => {
+          if (Date.now() < swiped.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            swiped.current = 0;
+          }
+        }}
+      >
         <Link to="/news/$slug" params={{ slug: a.slug }} className="hslide-link">
           <div className="hslide-content">
             <div className="hslide-kicker">
@@ -72,7 +117,7 @@ export function Carousel({ articles }: { articles: Article[] }) {
           </div>
           <img src={a.image_path || a.image_url || ""} alt={a.title_es} fetchPriority="high" />
         </Link>
-        <span className="hslider-count">
+        <span className="hslider-count" aria-live="polite" aria-atomic="true">
           PORTADA · {String(current + 1).padStart(2, "0")}/{slides.length}
         </span>
         <div className="hslider-controls">
@@ -81,7 +126,7 @@ export function Carousel({ articles }: { articles: Article[] }) {
             variant="outline"
             size="icon"
             aria-label="Anterior"
-            onClick={() => setIndex((index - 1 + slides.length) % slides.length)}
+            onClick={() => changeSlide(-1)}
           >
             <ChevronLeft />
           </Button>
@@ -102,7 +147,7 @@ export function Carousel({ articles }: { articles: Article[] }) {
             size="icon"
             className="hslider-btn"
             aria-label="Siguiente"
-            onClick={() => setIndex((index + 1) % slides.length)}
+            onClick={() => changeSlide(1)}
           >
             <ChevronRight />
           </Button>
