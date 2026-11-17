@@ -1667,3 +1667,208 @@ footer.site .brand-logo-footer {
     width: 240px;
   }
 }
+
+/* Compact masthead and a two-column news desk. */
+.appbar .in {
+  min-height: 64px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.appbar .brand-logo {
+  width: 156px;
+}
+.home-spotlight {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 48px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  gap: 32px;
+  align-items: stretch;
+}
+.home-spotlight .heroslider {
+  width: 100%;
+  padding: 0 0 12px;
+  margin: 0;
+  min-width: 0;
+}
+.home-spotlight .hslide-content {
+  padding: 0 0 24px;
+  max-width: none;
+}
+.home-spotlight .hslide-title {
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.13;
+  letter-spacing: -1.2px;
+  margin: 16px 0;
+}
+.home-spotlight .hslide-summary {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.home-spotlight .hslide-link > img {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  width: 100%;
+}
+.home-spotlight .hslider-controls {
+  margin-top: -30px;
+}
+.home-spotlight .hslider-count {
+  margin-top: 24px;
+}
+.spotlight-rail {
+  position: relative;
+  min-width: 0;
+  background: #0a0a0a;
+  color: #fff;
+}
+.spotlight-rail-inner {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.spotlight-rail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #383838;
+}
+.rail-eyebrow {
+  color: #bcbcbc;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+}
+.spotlight-rail-heading h2 {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 8px 0 0;
+  letter-spacing: -0.5px;
+}
+.rail-controls {
+  display: flex;
+  gap: 6px;
+}
+.rail-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #666;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.rail-controls button:hover:not(:disabled) {
+  background: #333;
+}
+.rail-controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.spotlight-news-list {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #888 #191919;
+  min-height: 0;
+  flex: 1;
+  padding-right: 10px;
+}
+.spotlight-news-item {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 23px 0;
+  border-bottom: 1px solid #383838;
+  color: #fff;
+}
+.spotlight-news-item img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: #202020;
+}
+.spotlight-news-item span {
+  display: block;
+  color: #bcbcbc;
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+.spotlight-news-item h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.spotlight-news-item:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rail-empty {
+  color: #ccc;
+  padding: 24px 0;
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .home-spotlight {
+    padding: 28px 24px 0;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  }
+  .spotlight-rail-inner {
+    padding: 20px;
+  }
+  .spotlight-news-item {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .home-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spotlight-rail {
+    height: 420px;
+  }
+  .home-spotlight .hslide-title {
+    font-size: 34px;
+  }
+  .spotlight-news-item {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .appbar .in {
+    min-height: 56px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .appbar .brand-logo {
+    width: 140px;
+  }
+  .home-spotlight {
+    padding: 24px 20px 0;
+    gap: 24px;
+  }
+  .home-spotlight .hslide-title {
+    font-size: 29px;
+    letter-spacing: -0.7px;
+  }
+  .spotlight-rail-inner {
+    padding: 22px;
+  }
+  .spotlight-news-item h3 {
+    font-size: 14px;
+  }
+  .spotlight-news-item {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+}

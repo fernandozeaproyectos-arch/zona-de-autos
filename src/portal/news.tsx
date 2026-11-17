@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, ArrowDownRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type Article, paragraphs, isArticleHeading } from "./model";
 export function NewsCards({ articles }: { articles: Article[] }) {
@@ -28,54 +28,144 @@ export function Carousel({ articles }: { articles: Article[] }) {
   const [index, setIndex] = useState(0);
   const current = slides.length ? index % slides.length : 0;
   const a = slides[current];
+  const listRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ top: true, bottom: true });
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const update = () =>
+      setEdges({
+        top: list.scrollTop <= 1,
+        bottom: list.scrollTop + list.clientHeight >= list.scrollHeight - 2,
+      });
+    update();
+    list.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    for (const child of list.children) observer.observe(child);
+    return () => {
+      list.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [a?.id, articles]);
+  const scrollNews = (direction: number) => {
+    const list = listRef.current;
+    if (list)
+      list.scrollBy({
+        top: direction * list.clientHeight * 0.75,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  };
   if (!a) return null;
   return (
-    <section className="heroslider" aria-label="Destacadas" aria-roledescription="carrusel">
-      <Link to="/news/$slug" params={{ slug: a.slug }} className="hslide-link">
-        <div className="hslide-content">
-          <div className="hslide-kicker">
-            <span>DESTACADO</span>
+    <section className="home-spotlight" aria-label="Noticias de portada">
+      <div className="heroslider" aria-label="Destacadas" aria-roledescription="carrusel">
+        <Link to="/news/$slug" params={{ slug: a.slug }} className="hslide-link">
+          <div className="hslide-content">
+            <div className="hslide-kicker">
+              <span>DESTACADO</span>
+            </div>
+            <h1 className="hslide-title">{a.title_es}</h1>
+            <p className="hslide-summary">{a.summary_es}</p>
           </div>
-          <h1 className="hslide-title">{a.title_es}</h1>
-          <p className="hslide-summary">{a.summary_es}</p>
+          <img src={a.image_path || a.image_url || ""} alt={a.title_es} fetchPriority="high" />
+        </Link>
+        <span className="hslider-count">
+          PORTADA · {String(current + 1).padStart(2, "0")}/{slides.length}
+        </span>
+        <div className="hslider-controls">
+          <Button
+            className="hslider-btn"
+            variant="outline"
+            size="icon"
+            aria-label="Anterior"
+            onClick={() => setIndex((index - 1 + slides.length) % slides.length)}
+          >
+            <ChevronLeft />
+          </Button>
+          <div className="hslider-dots">
+            {slides.map((s, i) => (
+              <Button
+                variant="ghost"
+                className={`hsd ${i === current ? "active" : ""}`}
+                key={s.id}
+                aria-label={`Diapositiva ${i + 1}`}
+                aria-pressed={i === current}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            className="hslider-btn"
+            aria-label="Siguiente"
+            onClick={() => setIndex((index + 1) % slides.length)}
+          >
+            <ChevronRight />
+          </Button>
         </div>
-        <img src={a.image_path || a.image_url || ""} alt={a.title_es} fetchPriority="high" />
-      </Link>
-      <span className="hslider-count">
-        PORTADA · {String(current + 1).padStart(2, "0")}/{slides.length}
-      </span>
-      <div className="hslider-controls">
-        <Button
-          className="hslider-btn"
-          variant="outline"
-          size="icon"
-          aria-label="Anterior"
-          onClick={() => setIndex((index - 1 + slides.length) % slides.length)}
-        >
-          <ChevronLeft />
-        </Button>
-        <div className="hslider-dots">
-          {slides.map((s, i) => (
-            <Button
-              variant="ghost"
-              className={`hsd ${i === current ? "active" : ""}`}
-              key={s.id}
-              aria-label={`Diapositiva ${i + 1}`}
-              aria-pressed={i === current}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-        <Button
-          variant="outline"
-          size="icon"
-          className="hslider-btn"
-          aria-label="Siguiente"
-          onClick={() => setIndex((index + 1) % slides.length)}
-        >
-          <ChevronRight />
-        </Button>
       </div>
+      <aside className="spotlight-rail" aria-label="Otras noticias">
+        <div className="spotlight-rail-inner">
+          <div className="spotlight-rail-heading">
+            <div>
+              <span className="rail-eyebrow">SIGUE EXPLORANDO</span>
+              <h2>Otras noticias</h2>
+            </div>
+            <div className="rail-controls">
+              <button
+                type="button"
+                aria-label="Desplazar noticias hacia arriba"
+                aria-controls="spotlight-news-list"
+                disabled={edges.top}
+                onClick={() => scrollNews(-1)}
+              >
+                <ChevronUp size={19} />
+              </button>
+              <button
+                type="button"
+                aria-label="Desplazar noticias hacia abajo"
+                aria-controls="spotlight-news-list"
+                disabled={edges.bottom}
+                onClick={() => scrollNews(1)}
+              >
+                <ChevronDown size={19} />
+              </button>
+            </div>
+          </div>
+          <div
+            className="spotlight-news-list"
+            id="spotlight-news-list"
+            ref={listRef}
+            tabIndex={0}
+            role="region"
+            aria-label="Lista desplazable de otras noticias"
+          >
+            {articles
+              .filter((item) => item.id !== a.id)
+              .map((item) => (
+                <Link
+                  className="spotlight-news-item"
+                  key={item.id}
+                  to="/news/$slug"
+                  params={{ slug: item.slug }}
+                >
+                  <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
+                  <div>
+                    <span>{item.source_name}</span>
+                    <h3>{item.title_es}</h3>
+                  </div>
+                </Link>
+              ))}
+            {articles.length < 2 && (
+              <p className="rail-empty">Las próximas noticias aparecerán aquí.</p>
+            )}
+          </div>
+        </div>
+      </aside>
     </section>
   );
 }
