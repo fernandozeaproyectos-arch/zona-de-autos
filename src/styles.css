@@ -1873,12 +1873,11 @@ footer.site .brand-logo-footer {
   }
 }
 
-/* Zona de Autos: Rojo Diablo, deep black, metal and a cyan accent. */
+/* Zona de Autos: Rojo Diablo, deep black, white and metal. */
 :root {
   --brand-red: #ff0000;
   --brand-black: #000000;
   --brand-metal: #c9ced6;
-  --brand-cyan: #00b7ff;
   --primary: #c40000;
   --line: #dfe2e6;
   --card: #f3f4f6;
@@ -1954,7 +1953,7 @@ footer.site .brand-logo-footer {
   border-bottom-color: #42464c;
 }
 .rail-eyebrow {
-  color: var(--brand-cyan);
+  color: var(--brand-red);
 }
 .rail-controls button {
   border-color: #626a73;
@@ -1968,7 +1967,7 @@ footer.site .brand-logo-footer {
   color: var(--brand-metal);
 }
 .spotlight-news-item:hover h3 {
-  color: var(--brand-cyan);
+  color: var(--brand-red);
 }
 .spotlight-news-list {
   scrollbar-color: var(--brand-red) #191919;
@@ -2019,7 +2018,7 @@ footer.site .brand-logo-footer {
   z-index: 1;
 }
 .editorial-discover .kicker-sm {
-  color: var(--brand-cyan);
+  color: var(--brand-red);
 }
 .editorial-discover h2 {
   max-width: calc(100% - 80px);
@@ -2030,10 +2029,10 @@ footer.site .brand-logo-footer {
 }
 .editorial-discover .editorial-link {
   color: #fff;
-  border-color: var(--brand-cyan);
+  border-color: var(--brand-red);
 }
 .editorial-discover .editorial-link:hover {
-  color: var(--brand-cyan);
+  color: var(--brand-red);
 }
 .pagehead {
   border-bottom: 1px solid var(--brand-metal);
