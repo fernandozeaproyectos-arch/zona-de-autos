@@ -1,29 +1,32 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
-import { Search, Moon, Sun, Settings, Menu, X, ArrowRight, Home, LogOut } from "lucide-react";
+import { Search, Moon, Sun, Settings, Menu, X, ArrowRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import assets from "@/assets/imported/map.json";
+
 export const SessionContext = createContext<Session | null>(null);
 export const useSession = () => useContext(SessionContext);
 const nav = [
-  ["/", "Noticias"],
+  ["/", "Actualidad"],
   ["/seccion/lanzamientos", "Lanzamientos"],
   ["/seccion/tecnologia", "Tecnología"],
   ["/seccion/guias", "Guías"],
   ["/showroom", "Showroom"],
 ];
 export function PortalLayout({ children }: { children: ReactNode }) {
+  const [themeReady, setThemeReady] = useState(false);
   const [dark, setDark] = useState(false),
     [search, setSearch] = useState(false),
     [menu, setMenu] = useState(false),
     [session, setSession] = useState<Session | null>(null);
+  const menuRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const queryClient = useQueryClient();
   useEffect(() => {
     setDark(localStorage.getItem("theme") === "dark");
+    setThemeReady(true);
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
@@ -35,16 +38,81 @@ export function PortalLayout({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
   useEffect(() => {
+    if (!themeReady) return;
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+  }, [dark, themeReady]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(false);
+      if (e.key === "Escape") {
+        setMenu(false);
+        setSearch(false);
+      }
     };
     document.addEventListener("keydown", fn);
     return () => document.removeEventListener("keydown", fn);
   }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () =>
+      Array.from(
+        menuRef.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input") ||
+          [],
+      );
+    focusable()[0]?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0],
+        last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
+  }, [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const items = () =>
+      Array.from(
+        menuRef.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") || [],
+      );
+    items()[0]?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const elements = items(),
+        first = elements[0],
+        last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
+  }, [menu]);
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -53,14 +121,19 @@ export function PortalLayout({ children }: { children: ReactNode }) {
   }
   return (
     <SessionContext.Provider value={session}>
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
       <header className="appbar">
         <div className="in">
           <Link to="/" search={{ page: 1 }} aria-label="ZonaDeAutos.com, inicio">
-            <img className="logo" src={assets["static/img/zona-logo.webp"]} alt="ZonaDeAutos.com" />
+            <span className="wordmark">
+              <b>/</b> ZONA DE AUTOS<span className="brand-caption">PERIODISMO AUTOMOTRIZ</span>
+            </span>
           </Link>
           <nav className="desktop">
             {nav.map(([href, label]) => (
-              <a href={href} key={href}>
+              <a href={href} key={href} onClick={() => setMenu(false)}>
                 {label}
               </a>
             ))}
@@ -70,6 +143,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
               variant="outline"
               size="icon"
               className="iconbtn"
+              aria-expanded={search}
               aria-label="Buscar noticias"
               title="Buscar noticias"
               onClick={() => setSearch(!search)}
@@ -108,6 +182,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
               size="icon"
               className="iconbtn menubtn"
               aria-label="Menú"
+              aria-expanded={menu}
               onClick={() => setMenu(true)}
             >
               <Menu />
@@ -131,9 +206,18 @@ export function PortalLayout({ children }: { children: ReactNode }) {
       </header>
       {menu && (
         <div className="nav-overlay" onClick={() => setMenu(false)}>
-          <aside className="sidenav open" onClick={(e) => e.stopPropagation()}>
+          <aside
+            ref={menuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navegación"
+            className="sidenav open"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="head">
-              <img src={assets["static/img/zona-logo.webp"]} alt="ZonaDeAutos.com" />
+              <span className="wordmark">
+                <b>/</b> ZONA DE AUTOS
+              </span>
               <Button
                 variant="outline"
                 size="icon"
@@ -145,10 +229,13 @@ export function PortalLayout({ children }: { children: ReactNode }) {
             </div>
             <nav>
               {nav.map(([href, label]) => (
-                <a href={href} key={href}>
+                <a href={href} key={href} onClick={() => setMenu(false)}>
                   {label}
                 </a>
               ))}
+              <Link to="/panel" onClick={() => setMenu(false)}>
+                Administración editorial
+              </Link>
             </nav>
             <div className="themebtns">
               <Button variant="outline" onClick={() => setDark(false)}>
@@ -163,29 +250,13 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           </aside>
         </div>
       )}
-      <main>{children}</main>
-      <nav className="dock">
-        <Link to="/" search={{ page: 1 }}>
-          <Home />
-          Inicio
-        </Link>
-        <Link to="/search" search={{ q: "" }}>
-          <Search />
-          Buscar
-        </Link>
-        <Button variant="ghost" onClick={() => setMenu(true)} aria-label="Abrir menú">
-          <Menu />
-          Menú
-        </Button>
-        <Link to="/panel">
-          <Settings />
-          Panel
-        </Link>
-      </nav>
+      <main id="contenido">{children}</main>
       <footer className="site">
         <div className="fin">
           <div>
-            <img src={assets["static/img/zona-logo.webp"]} alt="ZonaDeAutos.com" />
+            <span className="wordmark">
+              <b>/</b> ZONA DE AUTOS
+            </span>
             <p>
               ZonaDeAutos.com · Revista automotriz de Latinoamérica · Titulares enlazan a las
               fuentes originales.
@@ -193,7 +264,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           </div>
           <div className="flinks">
             {nav.slice(1).map(([href, label]) => (
-              <a href={href} key={href}>
+              <a href={href} key={href} onClick={() => setMenu(false)}>
                 {label}
               </a>
             ))}

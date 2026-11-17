@@ -24,31 +24,20 @@ function Home() {
   const { data } = useSuspenseQuery(options(page));
   return (
     <>
-      <Carousel articles={data.articles} />
-      <div className="masthead">
-        <span className="tag">Número 001 · Noviembre 2026</span>
-        <span className="edition">Energía · Precisión · Sin relleno</span>
-      </div>
+      {page === 1 && <Carousel articles={data.articles} />}
       <div className="page">
         <div className="section-h">
           <h2>Últimas noticias</h2>
-          <span className="meta">{data.total} notas · actualizadas</span>
+          <Link to="/search" search={{ q: "" }} className="editorial-link">
+            Buscar en el archivo →
+          </Link>
         </div>
         <div className="latest-layout">
-          <NewsCards articles={data.articles} />
-          <aside className="rail">
-            <h3>Otras noticias</h3>
-            <ol className="rail-list">
-              {data.articles.slice(0, 10).map((a, i) => (
-                <li className="rail-item" key={a.id}>
-                  <Link to="/news/$slug" params={{ slug: a.slug }}>
-                    <span className="rail-num">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="rail-title">{a.title_es}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </aside>
+          {data.articles.length ? (
+            <NewsCards articles={data.articles} />
+          ) : (
+            <p className="empty">Las próximas noticias aparecerán aquí.</p>
+          )}
         </div>
         {data.total > 12 && (
           <nav className="pagination" aria-label="Paginación">
@@ -56,6 +45,7 @@ function Home() {
               <Link
                 to="/"
                 search={{ page: i + 1 }}
+                aria-current={page === i + 1 ? "page" : undefined}
                 className={`pagebtn ${page === i + 1 ? "on" : ""}`}
                 key={i}
               >
@@ -64,22 +54,6 @@ function Home() {
             ))}
           </nav>
         )}
-        <section className="launches">
-          <div className="section-h">
-            <h2>Lanzamientos destacados</h2>
-            <span className="meta">{data.articles.length} artículos recientes</span>
-          </div>
-          <div className="launch-scroll">
-            {data.articles.slice(0, 8).map((a) => (
-              <Link className="launch-card" key={a.id} to="/news/$slug" params={{ slug: a.slug }}>
-                <img src={a.image_path || ""} alt={a.title_es} loading="lazy" />
-                <div className="launch-body">
-                  <h4>{a.title_es}</h4>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
         <Newsletter />
       </div>
     </>
