@@ -2341,3 +2341,84 @@ footer.site .flinks a:hover {
     font-size: 28px;
   }
 }
+
+/* Shorter hero with the complete sidebar grouped into three-story pages. */
+.home-spotlight .heroslider {
+  height: 480px;
+}
+.spotlight-rail-inner {
+  padding: 18px 20px;
+}
+.spotlight-rail-heading {
+  padding-bottom: 14px;
+}
+.spotlight-rail-heading h2 {
+  font-size: 21px;
+  margin-top: 4px;
+}
+.spotlight-news-list {
+  scroll-snap-type: y mandatory;
+  padding-right: 8px;
+}
+.spotlight-news-page {
+  height: 100%;
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.spotlight-news-item {
+  padding: 10px 0;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 0;
+}
+.spotlight-news-item img {
+  max-height: 72px;
+}
+.spotlight-news-item span {
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+.spotlight-news-item h3 {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .spotlight-news-item {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .spotlight-rail-inner {
+    padding: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .home-spotlight .heroslider {
+    height: 440px;
+  }
+  .spotlight-rail {
+    height: 480px;
+  }
+  .spotlight-news-item {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .home-spotlight .heroslider {
+    height: 420px;
+  }
+  .spotlight-news-item {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  .home-spotlight .hslide-title {
+    font-size: 22px;
+  }
+}
+/* Preserve every cover's full frame rather than cropping it to the hero. */
+.home-spotlight .hslide-link > img {
+  object-fit: contain;
+  background: #101010;
+}

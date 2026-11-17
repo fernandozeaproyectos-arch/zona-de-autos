@@ -28,6 +28,10 @@ export function Carousel({ articles }: { articles: Article[] }) {
   const [index, setIndex] = useState(0);
   const current = slides.length ? index % slides.length : 0;
   const a = slides[current];
+  const otherArticles = articles.filter((item) => item.id !== a?.id);
+  const newsPages = Array.from({ length: Math.ceil(otherArticles.length / 3) }, (_, page) =>
+    otherArticles.slice(page * 3, page * 3 + 3),
+  );
   const listRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(0);
@@ -42,6 +46,7 @@ export function Carousel({ articles }: { articles: Article[] }) {
         top: list.scrollTop <= 1,
         bottom: list.scrollTop + list.clientHeight >= list.scrollHeight - 2,
       });
+    list.scrollTop = 0;
     update();
     list.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
@@ -55,8 +60,8 @@ export function Carousel({ articles }: { articles: Article[] }) {
   const scrollNews = (direction: number) => {
     const list = listRef.current;
     if (list)
-      list.scrollBy({
-        top: direction * list.clientHeight * 0.75,
+      list.scrollTo({
+        top: (Math.round(list.scrollTop / list.clientHeight) + direction) * list.clientHeight,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"
           : "smooth",
@@ -189,22 +194,29 @@ export function Carousel({ articles }: { articles: Article[] }) {
             role="region"
             aria-label="Lista desplazable de otras noticias"
           >
-            {articles
-              .filter((item) => item.id !== a.id)
-              .map((item) => (
-                <Link
-                  className="spotlight-news-item"
-                  key={item.id}
-                  to="/news/$slug"
-                  params={{ slug: item.slug }}
-                >
-                  <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
-                  <div>
-                    <span>{item.source_name}</span>
-                    <h3>{item.title_es}</h3>
-                  </div>
-                </Link>
-              ))}
+            {newsPages.map((items, page) => (
+              <div
+                className="spotlight-news-page"
+                key={page}
+                role="group"
+                aria-label={`Grupo ${page + 1} de ${newsPages.length}`}
+              >
+                {items.map((item) => (
+                  <Link
+                    className="spotlight-news-item"
+                    key={item.id}
+                    to="/news/$slug"
+                    params={{ slug: item.slug }}
+                  >
+                    <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
+                    <div>
+                      <span>{item.source_name}</span>
+                      <h3>{item.title_es}</h3>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ))}
             {articles.length < 2 && (
               <p className="rail-empty">Las próximas noticias aparecerán aquí.</p>
             )}
