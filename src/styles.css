@@ -2785,3 +2785,22 @@ footer.site .flinks a {
     grid-template-columns: 94px minmax(0, 1fr);
   }
 }
+
+/* Keep the article's companion column in view, bounded by the article. */
+@media (min-width: 851px) {
+  .article-sidebar {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100dvh - 108px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a5aab2 transparent;
+    padding: 0 4px 4px;
+    margin: 0 -4px;
+    scroll-padding-block: 16px;
+  }
+  .article-sidebar > section {
+    min-height: min-content;
+  }
+}
