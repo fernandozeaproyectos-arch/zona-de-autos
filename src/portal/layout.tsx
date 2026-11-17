@@ -129,10 +129,10 @@ export function PortalLayout({ children }: { children: ReactNode }) {
           <Link to="/" search={{ page: 1 }} aria-label="ZonaDeAutos.com, inicio">
             <img
               className="brand-logo"
-              src="/zona-de-autos-logo-light.png"
+              src="/descarga.png"
               alt="ZonaDeAutos.com"
-              width={2172}
-              height={724}
+              width={2170}
+              height={725}
             />
           </Link>
           <nav className="desktop">
@@ -261,10 +261,10 @@ export function PortalLayout({ children }: { children: ReactNode }) {
             <Link to="/" search={{ page: 1 }} aria-label="ZonaDeAutos.com, inicio">
               <img
                 className="brand-logo brand-logo-footer"
-                src="/zona-de-autos-logo-light.png"
+                src="/descarga.png"
                 alt="ZonaDeAutos.com"
-                width={2172}
-                height={724}
+                width={2170}
+                height={725}
                 loading="lazy"
               />
             </Link>
