@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ export function NewsCards({ articles }: { articles: Article[] }) {
         <Link className="ncard" key={a.id} to="/news/$slug" params={{ slug: a.slug }}>
           <img className="thumb" src={a.image_path || ""} alt={a.title_es} loading="lazy" />
           <div className="txt">
-            <span className="kicker-sm">Actualidad · {a.source_name}</span>
+            <span className="kicker-sm">Actualidad</span>
             <h3>{a.title_es}</h3>
             <span className="meta">{a.summary_es}</span>
             <span className="read">
@@ -279,7 +279,6 @@ export function Carousel({ articles }: { articles: Article[] }) {
                   >
                     <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
                     <div>
-                      <span>{item.source_name}</span>
                       <h3>{item.title_es}</h3>
                     </div>
                   </Link>
@@ -395,5 +394,36 @@ export function ArticleNewsletter() {
         </p>
       </form>
     </section>
+  );
+}
+
+export function ArticleSidebar({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const sidebar = ref.current;
+    if (!sidebar) return;
+    const update = () => {
+      const headerHeight = document.querySelector(".appbar")?.getBoundingClientRect().height || 68;
+      const top = Math.min(
+        headerHeight + 20,
+        window.innerHeight - sidebar.getBoundingClientRect().height - 20,
+      );
+      sidebar.style.setProperty("--sidebar-top", `${top}px`);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(sidebar);
+    const header = document.querySelector(".appbar");
+    if (header) observer.observe(header);
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return (
+    <aside ref={ref} className="article-sidebar" aria-label="Más noticias y newsletter">
+      {children}
+    </aside>
   );
 }

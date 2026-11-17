@@ -2,7 +2,7 @@ import { createFileRoute, notFound, redirect, Link } from "@tanstack/react-route
 import { getArticles } from "@/portal/functions";
 import { headMeta } from "@/portal/model";
 import { relatedArticles } from "@/portal/related";
-import { ArticleNewsletter, ArticleView } from "@/portal/news";
+import { ArticleNewsletter, ArticleSidebar, ArticleView } from "@/portal/news";
 export const Route = createFileRoute("/news/$slug")({
   loader: async ({ params }) => {
     const id = Number(params.slug.match(/-(\d+)$/)?.[1]);
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/news/$slug")({
         />
         <div className="article-layout">
           <ArticleView article={a} />
-          <aside className="article-sidebar" aria-label="Más noticias y newsletter">
+          <ArticleSidebar>
             <section className="related-news" aria-labelledby="related-heading">
               <span className="kicker-sm">SIGUE LEYENDO</span>
               <h2 id="related-heading">Noticias relacionadas</h2>
@@ -59,7 +59,6 @@ export const Route = createFileRoute("/news/$slug")({
                   >
                     <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
                     <div>
-                      <span>{item.source_name}</span>
                       <h3>{item.title_es}</h3>
                     </div>
                   </Link>
@@ -69,7 +68,7 @@ export const Route = createFileRoute("/news/$slug")({
               )}
             </section>
             <ArticleNewsletter />
-          </aside>
+          </ArticleSidebar>
         </div>
       </>
     );
