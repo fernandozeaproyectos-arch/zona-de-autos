@@ -2051,22 +2051,22 @@ footer.site .brand-logo-footer {
   border-top: 3px solid var(--brand-red);
 }
 footer.site {
-  background: var(--brand-black);
-  color: #fff;
-  border-top: 4px solid var(--brand-red);
+  background: #fff;
+  color: #202124;
+  border-top: 1px solid #dfe2e6;
 }
 footer.site .brand-logo-footer {
-  background: #fff;
-  padding: 8px 12px;
+  background: transparent;
+  padding: 0;
 }
 footer.site p {
-  color: var(--brand-metal);
+  color: #626468;
 }
 footer.site .flinks a {
-  color: #fff;
+  color: #202124;
 }
 footer.site .flinks a:hover {
-  color: var(--brand-cyan);
+  color: #c40000;
 }
 .dark .section-h {
   border-top-color: var(--brand-metal);
