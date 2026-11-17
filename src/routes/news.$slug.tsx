@@ -1,27 +1,31 @@
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect, Link } from "@tanstack/react-router";
 import { getArticles } from "@/portal/functions";
 import { headMeta } from "@/portal/model";
-import { ArticleView } from "@/portal/news";
+import { relatedArticles } from "@/portal/related";
+import { ArticleNewsletter, ArticleView } from "@/portal/news";
 export const Route = createFileRoute("/news/$slug")({
   loader: async ({ params }) => {
     const id = Number(params.slug.match(/-(\d+)$/)?.[1]);
     if (!id) throw notFound();
-    const { articles } = await getArticles({ data: { id } });
+    const [{ articles }, recent] = await Promise.all([
+      getArticles({ data: { id } }),
+      getArticles({ data: { page: 1 } }).catch(() => ({ articles: [] })),
+    ]);
     const article = articles[0];
     if (!article) throw notFound();
     if (params.slug !== article.slug)
       throw redirect({ to: "/news/$slug", params: { slug: article.slug }, statusCode: 301 });
-    return article;
+    return { article, related: relatedArticles(article, recent.articles) };
   },
-  head: ({ loaderData: a }) =>
+  head: ({ loaderData }) =>
     headMeta(
-      a?.title_es || "Noticia",
-      a?.summary_es.slice(0, 155) || "Noticias de la industria automotriz.",
-      a?.image_path || undefined,
+      loaderData?.article.title_es || "Noticia",
+      loaderData?.article.summary_es.slice(0, 155) || "Noticias de la industria automotriz.",
+      loaderData?.article.image_path || undefined,
       "article",
     ),
   component: () => {
-    const a = Route.useLoaderData();
+    const { article: a, related } = Route.useLoaderData();
     return (
       <>
         <script
@@ -39,7 +43,34 @@ export const Route = createFileRoute("/news/$slug")({
             }).replace(/</g, "\\u003c"),
           }}
         />
-        <ArticleView article={a} />
+        <div className="article-layout">
+          <ArticleView article={a} />
+          <aside className="article-sidebar" aria-label="Más noticias y newsletter">
+            <section className="related-news" aria-labelledby="related-heading">
+              <span className="kicker-sm">SIGUE LEYENDO</span>
+              <h2 id="related-heading">Noticias relacionadas</h2>
+              {related.length ? (
+                related.map((item) => (
+                  <Link
+                    key={item.id}
+                    className="related-news-item"
+                    to="/news/$slug"
+                    params={{ slug: item.slug }}
+                  >
+                    <img src={item.image_path || item.image_url || ""} alt="" loading="lazy" />
+                    <div>
+                      <span>{item.source_name}</span>
+                      <h3>{item.title_es}</h3>
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <p className="related-empty">Pronto encontrarás más noticias aquí.</p>
+              )}
+            </section>
+            <ArticleNewsletter />
+          </aside>
+        </div>
       </>
     );
   },

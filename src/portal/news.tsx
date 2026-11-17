@@ -360,3 +360,40 @@ export function ArticleView({ article: a }: { article: Article }) {
     </article>
   );
 }
+
+export function ArticleNewsletter() {
+  const [notice, setNotice] = useState(false);
+  return (
+    <section className="article-newsletter" aria-labelledby="article-newsletter-heading">
+      <span className="kicker-sm">EN TU CORREO</span>
+      <h2 id="article-newsletter-heading">El mundo del motor, más cerca.</h2>
+      <p>Recibe las novedades de Zona de Autos.</p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setNotice(true);
+        }}
+      >
+        <label htmlFor="newsletter-email">Correo electrónico</label>
+        <div className="article-newsletter-fields">
+          <input
+            id="newsletter-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="tu@correo.com"
+            maxLength={254}
+            required
+            aria-describedby="newsletter-status"
+          />
+          <Button type="submit">Enviar</Button>
+        </div>
+        <p id="newsletter-status" role="status">
+          {notice
+            ? "El newsletter aún no está habilitado. Tu correo no se ha enviado ni guardado."
+            : "Suscripciones próximamente."}
+        </p>
+      </form>
+    </section>
+  );
+}

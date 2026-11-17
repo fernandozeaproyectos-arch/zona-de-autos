@@ -2587,3 +2587,201 @@ footer.site .flinks a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Article reading column with related coverage and newsletter alongside it. */
+.article-layout {
+  max-width: 1440px;
+  padding: 40px 48px 64px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.article-layout .art {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.article-layout .article-heading {
+  padding: 0 0 28px;
+}
+.article-layout .article-heading h1 {
+  font-size: clamp(28px, 2.4vw, 36px);
+}
+.article-layout .article-heading > p {
+  font-size: 17px;
+}
+.article-layout .art .inner {
+  max-width: 760px;
+  padding: 24px 16px 0;
+}
+.article-layout .art .fullbleed {
+  width: 100%;
+}
+.article-layout .art .fullbleed img {
+  max-height: 520px;
+}
+.article-sidebar {
+  min-width: 0;
+  display: grid;
+  gap: 24px;
+}
+.related-news {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-top: 4px solid #ff0000;
+  border-radius: var(--editorial-radius);
+  background: var(--background);
+}
+.related-news h2 {
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 10px 0 8px;
+}
+.related-news-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--foreground);
+}
+.related-news-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.related-news-item img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--card);
+  transition: transform 0.25s ease;
+}
+.related-news-item span {
+  color: var(--mut);
+  display: block;
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+.related-news-item h3 {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.related-news-item:hover h3 {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.related-news-item:hover img {
+  transform: translateY(-2px);
+}
+.related-empty {
+  font-size: 14px;
+  color: var(--mut);
+  margin-top: 20px;
+}
+.article-newsletter {
+  padding: 28px;
+  border-radius: var(--editorial-radius);
+  background: #0a0a0a;
+  border-top: 4px solid #ff0000;
+  color: #fff;
+}
+.article-newsletter .kicker-sm {
+  color: #ff7777;
+}
+.article-newsletter h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 14px 0;
+}
+.article-newsletter > p {
+  color: #c9ced6;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.article-newsletter label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.article-newsletter-fields {
+  display: flex;
+  gap: 8px;
+}
+.article-newsletter input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  background: #fff;
+  color: #202124;
+  border: 1px solid #c9ced6;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+}
+.article-newsletter button {
+  border-radius: 10px;
+  background: #b90000;
+  color: #fff;
+  height: auto;
+  padding: 10px 16px;
+}
+.article-newsletter button:hover {
+  background: #d00000;
+}
+.article-newsletter #newsletter-status {
+  font-size: 12px;
+  color: #c9ced6;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 1100px) {
+  .article-layout {
+    padding: 32px 24px 48px;
+    gap: 24px;
+  }
+  .related-news,
+  .article-newsletter {
+    padding: 22px;
+  }
+  .related-news-item {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .article-layout .art .inner {
+    max-width: 720px;
+  }
+}
+@media (max-width: 600px) {
+  .article-layout {
+    padding: 28px 20px 40px;
+  }
+  .article-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-layout .article-heading h1 {
+    font-size: 28px;
+  }
+  .article-layout .art .inner {
+    padding: 20px 0 0;
+  }
+  .related-news-item {
+    grid-template-columns: 94px minmax(0, 1fr);
+  }
+}
