@@ -127,9 +127,13 @@ export function PortalLayout({ children }: { children: ReactNode }) {
       <header className="appbar">
         <div className="in">
           <Link to="/" search={{ page: 1 }} aria-label="ZonaDeAutos.com, inicio">
-            <span className="wordmark">
-              <b>/</b> ZONA DE AUTOS<span className="brand-caption">PERIODISMO AUTOMOTRIZ</span>
-            </span>
+            <img
+              className="brand-logo"
+              src="/zona-de-autos-logo-light.png"
+              alt="ZonaDeAutos.com"
+              width={2172}
+              height={724}
+            />
           </Link>
           <nav className="desktop">
             {nav.map(([href, label]) => (
@@ -254,9 +258,16 @@ export function PortalLayout({ children }: { children: ReactNode }) {
       <footer className="site">
         <div className="fin">
           <div>
-            <span className="wordmark">
-              <b>/</b> ZONA DE AUTOS
-            </span>
+            <Link to="/" search={{ page: 1 }} aria-label="ZonaDeAutos.com, inicio">
+              <img
+                className="brand-logo brand-logo-footer"
+                src="/zona-de-autos-logo-light.png"
+                alt="ZonaDeAutos.com"
+                width={2172}
+                height={724}
+                loading="lazy"
+              />
+            </Link>
             <p>
               ZonaDeAutos.com · Revista automotriz de Latinoamérica · Titulares enlazan a las
               fuentes originales.
