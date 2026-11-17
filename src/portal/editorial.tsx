@@ -151,8 +151,9 @@ export function Editorial() {
             <section className="panel-sec">
               <h2>Publicación editorial</h2>
               <p>
-                Las noticias se redactan, revisan y publican desde Codex. La generación automática
-                está desactivada.
+                El motor RSS está preparado para publicar de 08:00 a 20:00 (hora de Colombia), cada
+                30 minutos, priorizando México y Latinoamérica. Su activación depende de la
+                configuración del servidor y del cron; este panel no confirma que esté activo.
               </p>
             </section>
             <section className="panel-sec">

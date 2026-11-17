@@ -6,12 +6,20 @@ export const Route = createFileRoute("/api/public/ingest")({
       POST: async ({ request }) => {
         const failure = await authenticateCronRequest(request);
         if (failure) return failure;
-        return Response.json(
-          {
-            error: "Automatic ingestion is disabled. Editorial publication is managed from Codex.",
-          },
-          { status: 410 },
-        );
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { ingestRss } = await import("@/portal/rss-engine.server");
+        try {
+          const result = await ingestRss(supabaseAdmin);
+          return Response.json(result, {
+            status: result.errors ? 207 : 200,
+            headers: { "Cache-Control": "no-store" },
+          });
+        } catch {
+          return Response.json(
+            { error: "RSS run failed; check server configuration and ingestion lock." },
+            { status: 503 },
+          );
+        }
       },
     },
   },

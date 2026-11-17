@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ArrowDownRight } from "lucide-react";
+import { articleMedia, type ArticleMedia } from "./article-media";
 import { Button } from "@/components/ui/button";
 import { type Article, paragraphs, isArticleHeading } from "./model";
 export function NewsCards({ articles }: { articles: Article[] }) {
@@ -344,6 +345,14 @@ export function ArticleView({ article: a }: { article: Article }) {
             </p>
           ),
         )}
+        <StoryGallery
+          items={articleMedia(a.body_es).filter((item) => item.type === "image")}
+          label="Imágenes de la noticia"
+        />
+        <StoryGallery
+          items={articleMedia(a.body_es).filter((item) => item.type !== "image")}
+          label="Videos de la noticia"
+        />
         <div className="srcbox">
           <p>Lee la nota original completa en la fuente:</p>
           <Button asChild>
@@ -425,5 +434,89 @@ export function ArticleSidebar({ children }: { children: ReactNode }) {
     <aside ref={ref} className="article-sidebar" aria-label="Más noticias y newsletter">
       {children}
     </aside>
+  );
+}
+
+function StoryGallery({ items, label }: { items: ArticleMedia[]; label: string }) {
+  const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  if (!items.length) return null;
+  const index = position % items.length;
+  const item = items[index]!;
+  const step = (direction: number) => {
+    setPlaying(null);
+    setPosition((value) => (value + direction + items.length) % items.length);
+  };
+  return (
+    <section className="story-gallery" aria-label={label} aria-roledescription="carrusel">
+      <div className="story-gallery-heading">
+        <h2>{label}</h2>
+        <div className="story-gallery-controls">
+          <button
+            type="button"
+            disabled={items.length < 2}
+            aria-label={`Anterior: ${label}`}
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <span aria-live="polite">
+            {index + 1} / {items.length}
+          </span>
+          <button
+            type="button"
+            disabled={items.length < 2}
+            aria-label={`Siguiente: ${label}`}
+            onClick={() => step(1)}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+      <figure
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          start.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchEnd={(event) => {
+          const initial = start.current;
+          start.current = null;
+          const touch = event.changedTouches[0];
+          if (
+            initial &&
+            touch &&
+            Math.abs(touch.clientX - initial.x) > 55 &&
+            Math.abs(touch.clientX - initial.x) > Math.abs(touch.clientY - initial.y) * 1.3
+          )
+            step(touch.clientX < initial.x ? 1 : -1);
+        }}
+        onTouchCancel={() => {
+          start.current = null;
+        }}
+      >
+        {item.type === "image" ? (
+          <img key={item.url} src={item.url} alt={item.caption || label} loading="lazy" />
+        ) : item.type === "video" ? (
+          <video key={item.url} src={item.url} controls preload="none" playsInline />
+        ) : playing === item.url ? (
+          <iframe
+            key={item.url}
+            src={item.url}
+            title={item.caption || label}
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+          />
+        ) : (
+          <button className="story-video-load" type="button" onClick={() => setPlaying(item.url)}>
+            Cargar video de{" "}
+            {new URL(item.url).hostname === "player.vimeo.com" ? "Vimeo" : "YouTube"}
+          </button>
+        )}
+        {item.caption && <figcaption>{item.caption}</figcaption>}
+      </figure>
+    </section>
   );
 }

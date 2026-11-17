@@ -27,6 +27,8 @@ export function paragraphs(a: { body_es: string | null; summary_es: string }) {
   try {
     const p: unknown = JSON.parse(a.body_es || "[]");
     if (Array.isArray(p)) content = p.filter((x): x is string => typeof x === "string");
+    else if (p && typeof p === "object" && "paragraphs" in p && Array.isArray(p.paragraphs))
+      content = p.paragraphs.filter((x: unknown): x is string => typeof x === "string");
     else if (typeof p === "string") content = [p];
   } catch {
     if (a.body_es) content = [a.body_es];

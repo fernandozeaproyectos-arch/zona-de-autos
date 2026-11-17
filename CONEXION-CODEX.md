@@ -1,5 +1,7 @@
 # Conexión desde Codex
 
+> Actualización: el usuario volvió a solicitar RSS. La nueva implementación y su activación pendiente están en [RSS-OPERACION.md](RSS-OPERACION.md). Las referencias siguientes a la retirada de RSS describen la versión anterior.
+
 Este cambio está preparado sobre `release/phase18-review-20261105`, la rama que contiene el portal y el backend. `main` contiene una página vacía. Subir código a Git no confirma que Lovable lo haya publicado: hay que verificar el endpoint en el dominio público.
 
 El servidor ya dispone de una integración que utiliza `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, suministradas internamente por Lovable Cloud. No hay que extraer esas claves ni añadir variables `ZONA_SUPABASE_*`. El conector añade acceso autenticado a ese backend en `/api/cloud-operations`; no necesita una Edge Function.
