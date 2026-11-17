@@ -182,7 +182,9 @@ export function Carousel({ articles }: { articles: Article[] }) {
             <div className="hslide-kicker">
               <span>DESTACADO</span>
             </div>
-            <h1 className="hslide-title">{a.title_es}</h1>
+            <h1 className="hslide-title" data-long={a.title_es.length > 240}>
+              {a.title_es}
+            </h1>
             <p className="hslide-summary">{a.summary_es}</p>
           </div>
           <img

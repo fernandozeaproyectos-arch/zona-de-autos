@@ -2888,3 +2888,29 @@ footer.site .flinks a {
     font-size: 18px;
   }
 }
+
+/* Mobile cover headlines stay compact and below the navigation arrows. */
+@media (max-width: 600px) {
+  .home-spotlight .hslide-content {
+    left: 20px;
+    right: 20px;
+    bottom: 62px;
+  }
+  .home-spotlight .hslide-title {
+    font-size: 17px;
+    line-height: 1.28;
+    letter-spacing: 0;
+    margin-top: 10px;
+    text-wrap: pretty;
+  }
+  .home-spotlight .hslide-title[data-long="true"] {
+    font-size: 15px;
+  }
+  .home-spotlight .hslide-kicker {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .home-spotlight .hslider-btn {
+    top: 24%;
+  }
+}
