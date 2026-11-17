@@ -1872,3 +1872,221 @@ footer.site .brand-logo-footer {
     grid-template-columns: 88px minmax(0, 1fr);
   }
 }
+
+/* Zona de Autos: Rojo Diablo, deep black, metal and a cyan accent. */
+:root {
+  --brand-red: #ff0000;
+  --brand-black: #000000;
+  --brand-metal: #c9ced6;
+  --brand-cyan: #00b7ff;
+  --primary: #c40000;
+  --line: #dfe2e6;
+  --card: #f3f4f6;
+}
+.dark {
+  --primary: #ff7777;
+  --line: #353b43;
+  --card: #20242a;
+}
+::selection {
+  background: #b90000;
+  color: #fff;
+}
+.appbar {
+  border-top: 3px solid var(--brand-red);
+  border-bottom-color: var(--brand-metal);
+}
+.appbar .desktop a {
+  position: relative;
+}
+.appbar .desktop a::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  background: var(--brand-red);
+  bottom: -6px;
+  left: 0;
+  right: 100%;
+  transition: right 0.18s ease;
+}
+.appbar .desktop a:hover::after,
+.appbar .desktop a:focus-visible::after {
+  right: 0;
+}
+.appbar .iconbtn:hover {
+  background: var(--card);
+  color: var(--primary);
+}
+.home-spotlight .hslide-kicker span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+}
+.home-spotlight .hslide-kicker span::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  background: var(--brand-red);
+}
+.home-spotlight .hslide-link > img {
+  border-bottom: 4px solid var(--brand-red);
+  background: linear-gradient(135deg, #eef0f3, #dfe3e8);
+}
+.hslider-btn {
+  background: var(--brand-black);
+  color: #fff;
+  border-color: var(--brand-black);
+}
+.hslider-btn:hover {
+  background: #b90000;
+  border-color: #b90000;
+  color: #fff;
+}
+.hsd.active::after {
+  background: var(--brand-red);
+}
+.spotlight-rail {
+  background: var(--brand-black);
+  border-top: 4px solid var(--brand-red);
+}
+.spotlight-rail-heading {
+  border-bottom-color: #42464c;
+}
+.rail-eyebrow {
+  color: var(--brand-cyan);
+}
+.rail-controls button {
+  border-color: #626a73;
+}
+.rail-controls button:hover:not(:disabled) {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #000;
+}
+.spotlight-news-item span {
+  color: var(--brand-metal);
+}
+.spotlight-news-item:hover h3 {
+  color: var(--brand-cyan);
+}
+.spotlight-news-list {
+  scrollbar-color: var(--brand-red) #191919;
+}
+.section-h {
+  border-top: 3px solid var(--brand-black);
+}
+.section-h h2 {
+  border-left: 5px solid var(--brand-red);
+  padding-left: 16px;
+}
+.ncard .thumb {
+  border-bottom: 3px solid var(--brand-metal);
+  transition:
+    border-color 0.2s ease,
+    filter 0.2s ease;
+}
+.ncard:hover .thumb {
+  border-bottom-color: var(--brand-red);
+}
+.ncard .read {
+  color: var(--primary);
+}
+.editorial-link:hover {
+  color: var(--primary);
+}
+.editorial-discover {
+  position: relative;
+  overflow: hidden;
+  background: #080b10;
+  color: #fff;
+  border-top: 5px solid var(--brand-red);
+  border-bottom: 1px solid #42464c;
+}
+.editorial-discover::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  top: -40px;
+  width: 120px;
+  height: calc(100% + 80px);
+  background: var(--brand-red);
+  transform: skew(-18deg);
+  pointer-events: none;
+}
+.editorial-discover > * {
+  position: relative;
+  z-index: 1;
+}
+.editorial-discover .kicker-sm {
+  color: var(--brand-cyan);
+}
+.editorial-discover h2 {
+  max-width: calc(100% - 80px);
+}
+.editorial-discover p {
+  color: var(--brand-metal);
+  max-width: calc(100% - 80px);
+}
+.editorial-discover .editorial-link {
+  color: #fff;
+  border-color: var(--brand-cyan);
+}
+.editorial-discover .editorial-link:hover {
+  color: var(--brand-cyan);
+}
+.pagehead {
+  border-bottom: 1px solid var(--brand-metal);
+  margin-bottom: 32px;
+}
+.article-heading h1 {
+  border-left: 5px solid var(--brand-red);
+  padding-left: 24px;
+}
+.art .article-subheading {
+  border-left: 3px solid var(--brand-red);
+  padding-left: 16px;
+}
+.srcbox {
+  border-top: 3px solid var(--brand-red);
+}
+footer.site {
+  background: var(--brand-black);
+  color: #fff;
+  border-top: 4px solid var(--brand-red);
+}
+footer.site .brand-logo-footer {
+  background: #fff;
+  padding: 8px 12px;
+}
+footer.site p {
+  color: var(--brand-metal);
+}
+footer.site .flinks a {
+  color: #fff;
+}
+footer.site .flinks a:hover {
+  color: var(--brand-cyan);
+}
+.dark .section-h {
+  border-top-color: var(--brand-metal);
+}
+.dark .home-spotlight .hslide-link > img {
+  background: #242931;
+}
+@media (max-width: 600px) {
+  .editorial-discover::after {
+    width: 42px;
+    right: -24px;
+  }
+  .editorial-discover h2,
+  .editorial-discover p {
+    max-width: calc(100% - 12px);
+  }
+  .section-h h2 {
+    padding-left: 12px;
+  }
+  .article-heading h1 {
+    padding-left: 16px;
+  }
+}
