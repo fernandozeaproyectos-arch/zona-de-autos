@@ -63,7 +63,13 @@ export function extractStory(html: string, url: string) {
   const language = attr(walk(doc, (n) => n.nodeName === "html")[0] || doc, "lang");
   const region =
     walk(doc, (n) => attr(n, "itemprop") === "articleBody")[0] ||
-    walk(doc, (n) => n.nodeName === "article")[0];
+    walk(doc, (n) =>
+      /(?:^|\s)(?:article-body|article_body|article-content|story-body|articulo-contenido|contenido-articulo|cuerpo-texto|entry-content|post-content)(?:\s|$)/.test(
+        attr(n, "class"),
+      ),
+    )[0] ||
+    walk(doc, (n) => n.nodeName === "article")[0] ||
+    walk(doc, (n) => n.nodeName === "main" || attr(n, "role") === "main")[0];
   const title = clean(text(walk(doc, (n) => n.nodeName === "h1")[0] || doc));
   const blocks = region
     ? walk(

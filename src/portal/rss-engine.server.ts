@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { composeEditorial } from "./rss-editorial";
+import { cleanNarrativeParagraphs, composeNarrative } from "./rss-narrative";
 import { sourceFetch } from "./rss-fetch.server";
-import { extractStory, relevance, validateStory } from "./rss-content";
+import { extractStory, publicMediaUrl, relevance, validateStory } from "./rss-content";
 const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
 const object = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" ? (v as Record<string, unknown>) : {};
@@ -33,6 +33,21 @@ export function feedEntries(xml: string) {
       return {
         title: string(item["title"]),
         url: string(link),
+        images: [
+          ...array(item["enclosure"])
+            .filter((value) => /^image\//i.test(string(object(value)["@_type"])))
+            .map((value) => string(object(value)["@_url"])),
+          ...array(item["media:thumbnail"]).map((value) => string(object(value)["@_url"])),
+          ...array(item["media:content"])
+            .filter(
+              (value) =>
+                object(value)["@_medium"] === "image" ||
+                /^image\//i.test(string(object(value)["@_type"])),
+            )
+            .map((value) => string(object(value)["@_url"])),
+        ]
+          .map((value) => publicMediaUrl(value, string(link)))
+          .filter((value): value is string => Boolean(value)),
         guid: string(item["guid"] || item["id"]),
         published: string(item["pubDate"] || item["published"] || item["updated"]),
         summary: string(
@@ -41,6 +56,25 @@ export function feedEntries(xml: string) {
       };
     })
     .filter((item) => item["title"] && item["url"]);
+}
+export function rotateRssSources<T extends { id: number; url: string }>(
+  sources: T[],
+  edition: number,
+): T[] {
+  const sorted = [...sources].sort((a, b) => a.id - b.id);
+  const mexico = (source: T) => {
+    try {
+      return new URL(source.url).hostname.endsWith(".mx");
+    } catch {
+      return false;
+    }
+  };
+  const rotate = (items: T[]) => {
+    if (!items.length) return [];
+    const start = edition % items.length;
+    return [...items.slice(start), ...items.slice(0, start)];
+  };
+  return [...rotate(sorted.filter(mexico)), ...rotate(sorted.filter((source) => !mexico(source)))];
 }
 export function canonicalSourceUrl(value: string) {
   const url = new URL(value);
@@ -55,6 +89,7 @@ export async function ingestRss(
   now = new Date(),
 ) {
   const summary = {
+    pipeline: "narrative-glossary-v2",
     published: 0,
     duplicates: 0,
     rejected: 0,
@@ -72,14 +107,27 @@ export async function ingestRss(
   const { data: lock, error: lockError } = await db.rpc("claim_portal_ingestion");
   if (lockError) throw new Error("lock_unavailable");
   if (!lock) return { ...summary, skipped: "busy" };
-  const deadline = Date.now() + 90000;
+  const started = Date.now();
+  const deadline = started + 90000;
+  const windowStart = Math.floor(now.getTime() / 1800000) * 1800000;
+  const windowEnd = windowStart + 1800000;
   try {
+    const { count: alreadyPublished, error: countError } = await db
+      .from("articles")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "published")
+      .like("guid", "rss-editorial-v1:%")
+      .gte("fetched_at", Math.floor(windowStart / 1000))
+      .lt("fetched_at", Math.floor(windowEnd / 1000));
+    if (countError || alreadyPublished === null) throw new Error("edition_count_unavailable");
+    const capacity = Math.max(0, 5 - alreadyPublished);
+    if (!capacity) return { ...summary, skipped: "edition_full" };
     const { data: sources, error } = await db.from("sources").select("*").eq("active", 1);
     if (error) throw new Error("sources_unavailable");
     const queue: Array<
       ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }
     > = [];
-    for (const source of sources || []) {
+    for (const source of rotateRssSources(sources || [], Math.floor(windowStart / 1800000))) {
       if (Date.now() > deadline) break;
       try {
         const host = new URL(source.url).hostname;
@@ -107,7 +155,7 @@ export async function ingestRss(
     }
     queue.sort((a, b) => relevance(b.title, b.summary) - relevance(a.title, a.summary));
     for (const item of queue) {
-      if (Date.now() > deadline || summary.published >= 5) break;
+      if (Date.now() > deadline || summary.published >= capacity) break;
       try {
         const url = canonicalSourceUrl(item["url"]),
           hash = createHash("sha256").update(url).digest("hex");
@@ -127,6 +175,17 @@ export async function ingestRss(
           continue;
         }
         const story = extractStory(page.body.toString("utf8"), url);
+        story.paragraphs = cleanNarrativeParagraphs(story.paragraphs);
+        const imageCandidates = [
+          ...new Set(
+            [
+              story.image,
+              ...item.images,
+              ...story.media.filter((asset) => asset.type === "image").map((asset) => asset.url),
+            ].filter((value): value is string => Boolean(value)),
+          ),
+        ];
+        if (!story.image) story.image = imageCandidates[0] || null;
         const date = Date.parse(item["published"] || story.published);
         if (
           validateStory(story) ||
@@ -147,7 +206,7 @@ export async function ingestRss(
           summary.duplicates++;
           continue;
         }
-        const draft = composeEditorial({
+        const draft = composeNarrative({
           title: story.title,
           paragraphs: story.paragraphs,
           sourceName: item.source_name,
@@ -168,14 +227,26 @@ export async function ingestRss(
           summary.duplicates++;
           continue;
         }
-        const cover = await sourceFetch(story.image!, 10_000_000);
-        if (!/^image\/(jpeg|png|webp)/i.test(cover.contentType) || cover.body.length < 15000) {
+        let coverUrl: string | null = null;
+        for (const candidate of imageCandidates.slice(0, 4)) {
+          if (Date.now() > deadline) break;
+          try {
+            const cover = await sourceFetch(candidate, 10_000_000);
+            if (/^image\/(jpeg|png|webp)/i.test(cover.contentType) && cover.body.length >= 15000) {
+              coverUrl = candidate;
+              break;
+            }
+          } catch {
+            /* Try the next original-source image, never a stock substitute. */
+          }
+        }
+        if (!coverUrl) {
           summary.rejected++;
           continue;
         }
         // Only include media explicitly embedded in the original article; no stock substitutions.
         const media = [];
-        for (const asset of story.media) {
+        for (const asset of story.media.filter((asset) => asset.url !== coverUrl)) {
           if (Date.now() > deadline) {
             summary.media_omitted++;
             continue;
@@ -197,6 +268,11 @@ export async function ingestRss(
           }
           media.push(asset);
         }
+        const publicationTime = now.getTime() + Date.now() - started;
+        if (publicationTime >= windowEnd) {
+          summary.skipped = "window_changed";
+          break;
+        }
         const { error: insertError } = await db.from("articles").insert({
           source_id: item["source_id"],
           guid: editorialGuid,
@@ -211,15 +287,17 @@ export async function ingestRss(
             media,
             editorial: {
               version: draft.templateVersion,
+              method: draft.method,
+              evidence: draft.evidence,
               facts: draft.facts,
               source_guid: item["guid"] || url,
             },
           }),
-          image_path: story.image,
-          image_url: story.image,
+          image_path: coverUrl,
+          image_url: coverUrl,
           status: "published",
           published_at: Math.floor(date / 1000),
-          fetched_at: Math.floor(now.getTime() / 1000),
+          fetched_at: Math.floor(publicationTime / 1000),
         });
         if (insertError) {
           if (insertError.code === "23505") summary.duplicates++;

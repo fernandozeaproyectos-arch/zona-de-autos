@@ -48,3 +48,13 @@ describe("RSS source integrity and Mexico priority", () => {
     ]);
   });
 });
+
+it("extracts article-specific containers without taking unrelated navigation or page text", () => {
+  const html = storyHtml
+    .replace("<article>", '<main><div class="entry-content">')
+    .replace(
+      "</article>",
+      "</div><aside><p>Un artículo lateral ajeno al contenido.</p></aside></main>",
+    );
+  expect(extractStory(html, "https://source.example/noticia").paragraphs).toEqual(sourceParagraphs);
+});

@@ -81,7 +81,8 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 5,
+      version: 6,
+      rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,
       newsEngine: settings["NEWS_RSS_ENABLED"] === "true" ? "rss" : "rss-disabled",
       rssEnabled: settings["NEWS_RSS_ENABLED"] === "true",

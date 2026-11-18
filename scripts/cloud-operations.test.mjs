@@ -146,6 +146,7 @@ test("health distinguishes enabled RSS from a verified scheduler without exposin
     });
     const body = await response.json();
     assert.equal(body.rssEnabled, enabled);
+    assert.equal(body.rssComposer, "narrative-glossary-v2");
     assert.equal(body.automaticGeneration, enabled);
     assert.equal(body.schedulerStatus, "not_observed");
     assert.equal(body.schedule.timeZone, "America/Bogota");

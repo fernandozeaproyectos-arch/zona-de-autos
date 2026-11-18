@@ -3,32 +3,47 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 vi.mock("./rss-fetch.server", () => ({ sourceFetch: vi.fn() }));
 import { sourceFetch } from "./rss-fetch.server";
-import { feedEntries, ingestRss, canonicalSourceUrl } from "./rss-engine.server";
+import { feedEntries, ingestRss, canonicalSourceUrl, rotateRssSources } from "./rss-engine.server";
 const settings = { NEWS_RSS_ENABLED: "true", NEWS_RSS_ALLOWED_HOSTS: "source.example" };
 const now = new Date("2026-11-17T14:00:00Z");
-function fakeDb({ busy = false, duplicate = false, fail = false, factsDuplicate = false } = {}) {
+function fakeDb({
+  busy = false,
+  duplicate = false,
+  fail = false,
+  factsDuplicate = false,
+  publishedCount = 0,
+} = {}) {
   const insert = vi.fn().mockResolvedValue({ error: null });
   const rpc = vi
     .fn()
     .mockImplementation((name: string) =>
       Promise.resolve({ data: name === "claim_portal_ingestion" ? !busy : null, error: null }),
     );
+  const headQuery = {
+    eq: () => headQuery,
+    like: () => headQuery,
+    gte: () => headQuery,
+    lt: () => Promise.resolve({ count: publishedCount, error: null }),
+  };
   const from = vi.fn().mockImplementation((table: string) => ({
-    select: () => ({
-      eq: (field: string) =>
-        table === "sources"
-          ? Promise.resolve({
-              data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
-              error: fail ? {} : null,
-            })
-          : {
-              limit: () =>
-                Promise.resolve({
-                  data: duplicate || (factsDuplicate && field === "guid") ? [{ id: 9 }] : [],
-                  error: null,
-                }),
-            },
-    }),
+    select: (_columns: string, options?: { head?: boolean }) =>
+      options?.head
+        ? headQuery
+        : {
+            eq: (field: string) =>
+              table === "sources"
+                ? Promise.resolve({
+                    data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
+                    error: fail ? {} : null,
+                  })
+                : {
+                    limit: () =>
+                      Promise.resolve({
+                        data: duplicate || (factsDuplicate && field === "guid") ? [{ id: 9 }] : [],
+                        error: null,
+                      }),
+                  },
+          },
     insert,
   }));
   return { db: { from, rpc } as unknown as SupabaseClient<Database>, rpc, from, insert };
@@ -47,6 +62,13 @@ describe("scheduled RSS safety", () => {
       expect((await ingestRss(db, settings, new Date(date))).skipped).toBe("busy");
       expect(rpc).toHaveBeenCalledWith("claim_portal_ingestion");
     }
+  });
+  it("does not fetch sources after five publications in the current half-hour", async () => {
+    const { db, rpc, insert } = fakeDb({ publishedCount: 5 });
+    expect((await ingestRss(db, settings, now)).skipped).toBe("edition_full");
+    expect(sourceFetch).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenLastCalledWith("release_portal_ingestion");
   });
   it("requires approved feed hosts and prevents simultaneous runs", async () => {
     const { db, rpc } = fakeDb({ busy: true });
@@ -109,8 +131,11 @@ describe("scheduled RSS safety", () => {
     expect((await ingestRss(duplicateFacts.db, settings, now)).duplicates).toBe(1);
     expect(duplicateFacts.insert).not.toHaveBeenCalled();
     const inserted = insert.mock.calls[0]?.[0];
-    expect(inserted.summary_es).not.toBe(blocks[0]);
+    expect(inserted.summary_es).toBe(JSON.parse(inserted.body_es).paragraphs[0]);
     expect(inserted.title_es).toContain("Nissan Kicks");
+    expect(JSON.parse(inserted.body_es).editorial.method).toBe("narrative-glossary");
+    expect(JSON.parse(inserted.body_es).editorial.version).toBe(2);
+    expect(JSON.parse(inserted.body_es).paragraphs).toHaveLength(blocks.length);
     expect(inserted.guid).toMatch(/^rss-editorial-v1:/);
     expect(JSON.parse(inserted.body_es).editorial.facts).toHaveLength(4);
     expect(JSON.parse(inserted.body_es).paragraphs.join(" ")).toContain("550.000 pesos mexicanos");
@@ -120,6 +145,47 @@ describe("scheduled RSS safety", () => {
         { type: "embed", url: "https://www.youtube-nocookie.com/embed/abcdefghijk" },
       ],
     });
+    const standardFetch = vi.mocked(sourceFetch).getMockImplementation()!;
+    vi.mocked(sourceFetch).mockImplementation(async (...args) => {
+      const value = await standardFetch(...args);
+      if (args[0].endsWith("/rss"))
+        return {
+          ...value,
+          body: Buffer.from(
+            value.body
+              .toString("utf8")
+              .replace(
+                "</item>",
+                '<enclosure url="https://cdn.example/feed-cover.jpg" type="image/jpeg"/></item>',
+              ),
+          ),
+        };
+      if (args[0].endsWith("/cover.jpg"))
+        return { body: Buffer.alloc(20000), contentType: "text/html" };
+      return value;
+    });
+    const fallback = fakeDb();
+    expect((await ingestRss(fallback.db, settings, now)).published).toBe(1);
+    expect(fallback.insert.mock.calls[0]?.[0].image_path).toBe(
+      "https://cdn.example/feed-cover.jpg",
+    );
+  });
+  it("rotates discovery within Mexican and international feeds without changing article eligibility", () => {
+    const sources = [
+      { id: 1, url: "https://one.com.mx/rss" },
+      { id: 2, url: "https://two.com.mx/rss" },
+      { id: 3, url: "https://three.com/rss" },
+      { id: 4, url: "https://four.com/rss" },
+    ];
+    expect(rotateRssSources(sources, 0).map((item) => item.id)).toEqual([1, 2, 3, 4]);
+    expect(rotateRssSources(sources, 1).map((item) => item.id)).toEqual([2, 1, 4, 3]);
+    expect(rotateRssSources([], 1)).toEqual([]);
+  });
+  it("reads image enclosures without accepting video enclosures as covers", () => {
+    const parsed = feedEntries(
+      '<rss><channel><item><title>Nuevo auto en México</title><link>https://source.example/car</link><enclosure url="https://cdn.example/photo.jpg" type="image/jpeg"/><media:content url="https://cdn.example/film.mp4" medium="video"/></item></channel></rss>',
+    );
+    expect(parsed[0]?.images).toEqual(["https://cdn.example/photo.jpg"]);
   });
   it("reads RSS and Atom, rejects entities and preserves URL path casing", () => {
     expect(
