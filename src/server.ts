@@ -56,6 +56,10 @@ export default {
         const { handleOperations } = await import("./portal/operations.server");
         return await handleOperations(request, process.env);
       }
+      if (url.pathname === "/api/public/ingest" && request.method === "POST") {
+        const bg = await import("./portal/rss-background.server");
+        if (bg.hasWaitUntil(ctx)) return await bg.acceptScheduledIngestion(request, ctx);
+      }
       if (url.pathname === "/news-sitemap.xml") {
         url.pathname = "/api/public/sitemap.xml";
         url.search = "?kind=news";
