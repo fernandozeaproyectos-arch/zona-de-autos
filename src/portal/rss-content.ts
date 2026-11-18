@@ -123,36 +123,44 @@ export function extractStory(html: string, url: string) {
     published: meta("article:published_time"),
   };
 }
-export function relevance(title: string, body: string): number {
-  const text = `${title} ${body}`
+const normalized = (title: string, body: string) =>
+  `${title} ${body}`
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-  if (
-    /\b(rumor|rumores|espia|podria|se rumora|sin confirmar|accidente|asesinat|futbol)\b/.test(text)
-  )
-    return 0;
-  if (
-    !/\b(auto|autos|automotriz|automovil|vehiculo|vehiculos|suv|pickup|pick-up|camioneta|electrico|hibrido)\b/.test(
-      text,
-    )
-  )
-    return 0;
-  if (
-    !/lanzamiento|presentacion|estreno|salon|exposicion|exhibicion|evento|produccion|inversion|industria|seguridad|tecnologia|ventas|mercado|planta|llega|debut|nuevo|nueva/.test(
-      text,
-    )
-  )
-    return 0;
-  if (/\bmexico\b|\bmexicano|\bmexicana|\bcdmx\b|\bmonterrey\b|\bguadalajara\b/.test(text))
-    return 100;
-  if (
-    /latinoamerica|latinoamericano|america latina|\bargentina\b|\bcolombia\b|\bchile\b|\bperu\b|\bbrasil\b|\buruguay\b|\becuador\b|\bpanama\b|\bcosta rica\b/.test(
-      text,
-    )
-  )
-    return 50;
+const excludedTopics =
+  /\b(rumor|rumores|espia|podria|se rumora|sin confirmar|accidente|asesinat|futbol)\b/;
+const vehicleTerms =
+  /\b(auto|autos|automotriz|automotor|automotores|automovil|automoviles|coche|coches|carro|carros|vehiculo|vehiculos|suv|crossover|sedan|hatchback|roadster|deportivo|pickup|pick-up|camioneta|van|electrico|hibrido|hibrida|enchufable)\b/;
+// Car makers sold in Mexico/Latin America; a brand alone marks automotive news.
+const carBrands =
+  /\b(mazda|volkswagen|vw|toyota|nissan|honda|ford|chevrolet|gmc|cadillac|buick|kia|hyundai|bmw|mini|audi|mercedes-benz|mercedes|renault|peugeot|citroen|fiat|jeep|dodge|ram|chrysler|stellantis|seat|cupra|suzuki|mitsubishi|subaru|volvo|lexus|acura|infiniti|porsche|tesla|byd|denza|mg|jac|chirey|omoda|jaecoo|geely|gwm|haval|changan|leapmotor|lynk|jetour|baic|great wall)\b/;
+const topicTerms =
+  /lanzamiento|presentacion|presenta|estreno|salon|auto show|exposicion|exhibicion|evento|produccion|inversion|industria|seguridad|tecnologia|venta|mercado|planta|llega|debut|nuevo|nueva|precio|version|generacion|edicion|agencia|distribuidor|credito|financiamiento/;
+const mexicoTerms = /\bmexico\b|\bmexicano|\bmexicana|\bcdmx\b|\bmonterrey\b|\bguadalajara\b/;
+const latamTerms =
+  /latinoamerica|latinoamericano|america latina|sudamerica|centroamerica|\bargentina\b|\bcolombia\b|\bchile\b|\bperu\b|\bbrasil\b|\buruguay\b|\becuador\b|\bpanama\b|\bcosta rica\b/;
+// Exclusions apply to the headline: body text routinely uses words such as "podría".
+function automotiveTopic(text: string, title: string) {
+  return (
+    !excludedTopics.test(normalized(title, "")) &&
+    (vehicleTerms.test(text) || carBrands.test(text)) &&
+    topicTerms.test(text)
+  );
+}
+export function relevance(title: string, body: string): number {
+  const text = normalized(title, body);
+  if (!automotiveTopic(text, title)) return 0;
+  if (mexicoTerms.test(text)) return 100;
+  if (latamTerms.test(text)) return 50;
   return 0;
+}
+/** Feed excerpts are short: automotive items without a region in the excerpt are
+ * queued with low priority; validateStory still requires Mexico/LatAm in the full body. */
+export function feedPriority(title: string, summary: string): number {
+  const score = relevance(title, summary);
+  if (score) return score;
+  return automotiveTopic(normalized(title, summary), title) ? 10 : 0;
 }
 export function validateStory(story: ReturnType<typeof extractStory>): string | null {
   if (!/^es(?:-|$)/i.test(story.language)) return "language_not_spanish";

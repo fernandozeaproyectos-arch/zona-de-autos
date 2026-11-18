@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { discoverFeedLinks, extractStory, validateStory, relevance, embedUrl } from "./rss-content";
+import {
+  discoverFeedLinks,
+  extractStory,
+  validateStory,
+  relevance,
+  feedPriority,
+  embedUrl,
+} from "./rss-content";
 import { articleMedia } from "./article-media";
 import { paragraphs } from "./model";
 export const sourceParagraphs = Array.from(
@@ -85,3 +92,25 @@ describe("publisher feed discovery", () => {
     ).toEqual(["https://source.example/feed/", "https://www.source.example/atom"]);
   });
 });
+
+describe("false scope rejections", () => {
+  it("accepts a car brand headline without a generic vehicle word", () => {
+    expect(relevance("Mazda MX-5 RF Club 2027 llega a México con caja manual", "")).toBe(100);
+  });
+  it("does not reject a story because its body says podría", () => {
+    expect(
+      relevance("Volkswagen Lamando: el nuevo sedán", "Se presentará en México; podría costar más."),
+    ).toBe(100);
+  });
+  it("still rejects speculative headlines", () => {
+    expect(relevance("Volkswagen Tempest, ¿podría llegar a México?", "")).toBe(0);
+  });
+  it("queues regionless automotive excerpts at low priority but requires region in the body", () => {
+    expect(feedPriority("Honda llevará el Civic Type R 2027 al Auto Show", "")).toBe(10);
+    expect(relevance("Honda llevará el Civic Type R 2027 al Auto Show", "")).toBe(0);
+  });
+  it("counts Sudamérica as Latin America", () => {
+    expect(relevance("Nueva van de Volkswagen para Sudamérica", "")).toBe(50);
+  });
+});
+

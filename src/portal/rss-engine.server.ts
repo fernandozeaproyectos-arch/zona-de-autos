@@ -8,8 +8,8 @@ import { sourceFetch } from "./rss-fetch.server";
 import {
   discoverFeedLinks,
   extractStory,
+  feedPriority,
   publicMediaUrl,
-  relevance,
   validateStory,
 } from "./rss-content";
 const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
@@ -207,7 +207,17 @@ export async function ingestRss(
             summary.rejected++;
             continue;
           }
-          if (relevance(item["title"], item["summary"]) > 0)
+          const feedDate = Date.parse(item["published"]);
+          if (
+            Number.isFinite(feedDate) &&
+            (feedDate > now.getTime() + 300000 || feedDate < now.getTime() - 72 * 3600000)
+          ) {
+            // Same 72h rule applied later; skipping here avoids fetching stale articles.
+            summary.rejected++;
+            summary.rejectReasons["invalid_date"] = (summary.rejectReasons["invalid_date"] || 0) + 1;
+            continue;
+          }
+          if (feedPriority(item["title"], item["summary"]) > 0)
             queue.push({ ...item, source_id: source.id, source_name: source.name });
           else {
             summary.rejected++;
@@ -240,10 +250,11 @@ export async function ingestRss(
     );
     queue.sort(
       (a, b) =>
-        relevance(b.title, b.summary) - relevance(a.title, a.summary) ||
+        feedPriority(b.title, b.summary) - feedPriority(a.title, a.summary) ||
         (Date.parse(b.published) || 0) - (Date.parse(a.published) || 0) ||
         a.url.localeCompare(b.url),
     );
+    let articleFetches = 0;
     for (const item of queue) {
       if (Date.now() > deadline || summary.published >= capacity) break;
       const endArticle = trace?.begin("article_process", { sourceId: item.source_id });
@@ -258,6 +269,8 @@ export async function ingestRss(
           summary.duplicates++;
           continue;
         }
+        // Bound background work per run; remaining items are retried in later runs.
+        if (++articleFetches > 15) break;
         const page = await step("article_fetch", () => sourceFetch(url), item.source_id);
         if (!/text\/html/i.test(page.contentType)) {
           summary.rejected++;
