@@ -1,4 +1,6 @@
 # Replacement import
+- [x] Request publication of latest release and test production ingestion (2026-11-18 03:09 UTC, authorized up to 12 credits); job 1 preserved, 23 tests passed, ingestion HTTP 200 with narrative pipeline but disabled and zero new articles. Evidence: operations/evidence/2026-11-18/PUBLICACION-0309.md.
+- [ ] Confirm completion/reachability of requested deployment — publish control scheduled it, but subsequent homepage check failed and health returned HTTP 403; requires successful production verification.
 - [x] Research official manufacturer Mexico sources and archive live terms in operations/evidence/2026-11-18; preserve job 1 and exclude Motorpasión/restricted photos.
 - [ ] Complete manufacturer-source validation and activation — waiting on proof of accreditation or written permission covering Zona de Autos and identified images; then validate feed/extraction, publish a valid note and verify an enabled scheduled run (authorized up to 12 credits).
 - [ ] Complete authorized RSS 24/7 activation — blocked on regional sources with verified republication rights (including covers/media); existing managed job 1 runs */30 but production ingestion reports disabled, and operations health rejects the available token.
