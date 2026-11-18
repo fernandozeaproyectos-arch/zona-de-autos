@@ -1,3 +1,4 @@
+import { scheduledRssSettings } from "./rss-schedule.server.ts";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { rssFetchTransport } from "./rss-fetch.server.ts";
 import { backendFetch } from "./backend-fetch.server.ts";
@@ -79,24 +80,21 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (typeof action !== "string" || !actions.includes(action))
     return json(400, { error: "Unknown action" });
   const backendReady = Boolean(settings["SUPABASE_URL"] && settings["SUPABASE_SERVICE_ROLE_KEY"]);
+  const scheduledSettings = scheduledRssSettings(settings);
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 9,
+      version: 10,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,
-      newsEngine: settings["NEWS_RSS_ENABLED"] === "true" ? "rss" : "rss-disabled",
-      rssEnabled: settings["NEWS_RSS_ENABLED"] === "true",
-      rssSourcesConfigured: Boolean(
-        settings["NEWS_RSS_ALLOWED_HOSTS"]?.split(",").some((host) => host.trim()),
-      ),
-      automaticGeneration:
-        backendReady &&
-        settings["NEWS_RSS_ENABLED"] === "true" &&
-        Boolean(settings["NEWS_RSS_ALLOWED_HOSTS"]?.split(",").some((host) => host.trim())),
+      newsEngine: scheduledSettings.NEWS_RSS_ENABLED === "true" ? "rss" : "rss-disabled",
+      rssEnabled: scheduledSettings.NEWS_RSS_ENABLED === "true",
+      rssSourcesConfigured: Boolean(scheduledSettings.NEWS_RSS_ALLOWED_HOSTS),
+      automaticGeneration: backendReady && scheduledSettings.NEWS_RSS_ENABLED === "true",
+      rssConfigurationSource: "server-deployment-policy",
       schedulerStatus: "not_observed",
       schedule: {
         intervalMinutes: 30,

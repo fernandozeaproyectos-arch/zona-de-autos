@@ -15,3 +15,15 @@ El descargador de Workers usa el DNS de la plataforma, sin la consulta externa q
 Se conservan los controles de duplicados, ámbito México/Latinoamérica, fecha, texto completo y portada. `published: 0` significa que no se publicó; una respuesta HTTP exitosa por sí sola no prueba publicación.
 
 El cron existente se conserva. Su activación editorial persistente y una ejecución programada con artículos siguen pendientes; esta ampliación no demuestra funcionamiento 24/7. No hay un despliegue automático verificable desde este entorno.
+
+## Activación permanente autorizada (versión 10)
+
+El propietario autorizó activar la publicación automática. Las siete fuentes cuyos feeds se leyeron en la ejecución real se marcaron activas en Cloud: IDs 111, 112, 122, 123, 124, 126 y 107. Las otras 43 permanecen en el catálogo, pendientes de corregir o verificar; no se presentan como operativas.
+
+La configuración de `src/portal/rss-schedule.server.ts` habilita permanentemente el motor para la ruta autenticada del cron existente. Es una política de servidor desplegada: reemplaza los antiguos indicadores `NEWS_RSS_ENABLED` y `NEWS_RSS_ALLOWED_HOSTS` para esa ruta. No requiere nuevos secretos. Conserva las credenciales y autenticación administrada, el bloqueo, el cupo de cinco notas por ventana y la deduplicación. No crea otro cron ni cambia el job existente. No se modificaron artículos.
+
+Para detenerlo de emergencia, establecer `NEWS_RSS_EMERGENCY_STOP=true` en el servidor y aplicar la configuración de Lovable. Las ejecuciones puntuales autenticadas del conector siguen siendo independientes y requieren consentimiento explícito por solicitud.
+
+**Falta publicar esta versión en Lovable.** Después, `health` debe devolver versión 10, `rssConfigurationSource: "server-deployment-policy"`, `rssEnabled: true` y `automaticGeneration: true` si el backend está configurado. Estos indicadores prueban configuración, no ejecución del programador. Una llamada programada autenticada a `/api/public/ingest` debe devolver contadores con `skipped` distinto de `disabled`; si devuelve cero noticias por duplicados o filtros, no es necesariamente un fallo.
+
+No se dispone de acceso al panel del cron ni al secreto administrado desde este entorno; una ejecución programada tras el despliegue sigue pendiente de verificación. La publicación puntual comprobada anteriormente es el artículo 168 y no cuenta como ejecución del cron.

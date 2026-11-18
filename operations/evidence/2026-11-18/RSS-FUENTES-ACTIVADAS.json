@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-18T04:42:21.162Z",
+  "sources": [
+    {
+      "id": 111,
+      "active": 1,
+      "name": "Autodinámico"
+    },
+    {
+      "id": 112,
+      "active": 1,
+      "name": "Autos Actual"
+    },
+    {
+      "id": 122,
+      "active": 1,
+      "name": "Expansión"
+    },
+    {
+      "id": 123,
+      "active": 1,
+      "name": "AMDA"
+    },
+    {
+      "id": 124,
+      "active": 1,
+      "name": "AMIA"
+    },
+    {
+      "id": 126,
+      "active": 1,
+      "name": "Autodesign"
+    },
+    {
+      "id": 107,
+      "active": 1,
+      "name": "Renault México"
+    }
+  ],
+  "cronVerified": false,
+  "requiresDeploymentVersion": 10
+}

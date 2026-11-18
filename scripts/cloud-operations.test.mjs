@@ -141,7 +141,7 @@ test("health distinguishes enabled RSS from a verified scheduler without exposin
   for (const enabled of [false, true]) {
     const response = await handleOperations(request({ action: "health" }), {
       ...settings,
-      NEWS_RSS_ENABLED: String(enabled),
+      NEWS_RSS_EMERGENCY_STOP: String(!enabled),
       NEWS_RSS_ALLOWED_HOSTS: "source.example",
     });
     const body = await response.json();

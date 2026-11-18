@@ -1,5 +1,9 @@
 # RSS: México primero
 
+## Activación permanente autorizada: versión 10
+
+El propietario autorizó activar el motor. Se activaron en Cloud las siete fuentes legibles de la prueba real de 50 candidatos. La política de servidor `src/portal/rss-schedule.server.ts` reemplaza la activación basada únicamente en variables antiguas para `/api/public/ingest`. Véase [configuración y estado verificable](operations/RSS-50-FUENTES.md). El cron existente se conserva: no crear otro. **Pendiente publicar versión 10 y comprobar una llamada programada real.** Las observaciones anteriores se conservan debajo como historial.
+
 ## Estado real
 
 Ejecución real de la versión 7 por el conector: una llamada con fuente 107 devolvió `published:0, errors:1, sources:0`; otra con 102,103,104,107 devolvió `published:0, errors:4, sources:0`. Ambas llegaron a `ingestRss`, sin HTTP 401 y sin publicación manual sustitutiva. Los contadores no incluían la excepción subyacente. Se identificó incompatibilidad del descargador Node con el destino Cloudflare del proyecto y se preparó la versión 8: detección Workers, fetch Web con validación DNS-over-HTTPS y Buffer explícito; Node conserva HTTPS con dirección pública fijada. Se añaden `failures` y `rejectReasons` para observar causas concretas. La corrección no se considera verificada en producción hasta ejecutar la versión 8 publicada. Evidencia: `operations/evidence/2026-11-18/RSS-REAL-V7-RESULTADOS.json`.
