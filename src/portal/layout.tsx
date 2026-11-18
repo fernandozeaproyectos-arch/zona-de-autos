@@ -268,10 +268,6 @@ export function PortalLayout({ children }: { children: ReactNode }) {
                 loading="lazy"
               />
             </Link>
-            <p>
-              ZonaDeAutos.com · Revista automotriz de Latinoamérica · Titulares enlazan a las
-              fuentes originales.
-            </p>
           </div>
           <div className="flinks">
             {nav.slice(1).map(([href, label]) => (
