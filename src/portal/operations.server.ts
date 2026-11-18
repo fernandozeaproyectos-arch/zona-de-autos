@@ -73,7 +73,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "generate")
     return json(410, {
       error:
-        "Automatic generation is disabled. Editorial content is written and published from Codex.",
+        "This legacy action is retired. Scheduled RSS uses /api/public/ingest with cron authentication.",
     });
   if (typeof action !== "string" || !actions.includes(action))
     return json(400, { error: "Unknown action" });
@@ -81,10 +81,19 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 4,
+      version: 5,
       backendConfigured: backendReady,
-      newsEngine: "codex-editorial",
-      automaticGeneration: false,
+      newsEngine: settings["NEWS_RSS_ENABLED"] === "true" ? "rss" : "rss-disabled",
+      rssEnabled: settings["NEWS_RSS_ENABLED"] === "true",
+      rssSourcesConfigured: Boolean(
+        settings["NEWS_RSS_ALLOWED_HOSTS"]?.split(",").some((host) => host.trim()),
+      ),
+      automaticGeneration:
+        backendReady &&
+        settings["NEWS_RSS_ENABLED"] === "true" &&
+        Boolean(settings["NEWS_RSS_ALLOWED_HOSTS"]?.split(",").some((host) => host.trim())),
+      schedulerStatus: "not_observed",
+      schedule: { intervalMinutes: 30, start: "08:00", end: "20:00", timeZone: "America/Bogota" },
       tables,
       actions,
     });

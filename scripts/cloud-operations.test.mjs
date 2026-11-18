@@ -136,3 +136,20 @@ test("network diagnostics categorize nested errors without exposing their text",
     globalThis.fetch = previous;
   }
 });
+
+test("health distinguishes enabled RSS from a verified scheduler without exposing server values", async () => {
+  for (const enabled of [false, true]) {
+    const response = await handleOperations(request({ action: "health" }), {
+      ...settings,
+      NEWS_RSS_ENABLED: String(enabled),
+      NEWS_RSS_ALLOWED_HOSTS: "source.example",
+    });
+    const body = await response.json();
+    assert.equal(body.rssEnabled, enabled);
+    assert.equal(body.automaticGeneration, enabled);
+    assert.equal(body.schedulerStatus, "not_observed");
+    assert.equal(body.schedule.timeZone, "America/Bogota");
+    assert.equal(JSON.stringify(body).includes(settings.SUPABASE_SERVICE_ROLE_KEY), false);
+    assert.equal(JSON.stringify(body).includes("source.example"), false);
+  }
+});
