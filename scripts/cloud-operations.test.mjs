@@ -157,3 +157,28 @@ test("health distinguishes enabled RSS from a verified scheduler without exposin
     assert.equal(JSON.stringify(body).includes("source.example"), false);
   }
 });
+
+test("RSS execution cannot bypass connector auth or omit explicit scoped consent", async () => {
+  assert.equal(
+    (
+      await handleOperations(
+        request({ action: "rss_run", sourceIds: [107], enableForThisRun: true }, "Bearer wrong"),
+        settings,
+      )
+    ).status,
+    401,
+  );
+  for (const payload of [
+    { action: "rss_run", sourceIds: [107] },
+    { action: "rss_run", sourceIds: [], enableForThisRun: true },
+    { action: "rss_run", sourceIds: [107, 107], enableForThisRun: true },
+    { action: "rss_run", sourceIds: [107], enableForThisRun: true, limit: 999 },
+    {
+      action: "rss_run",
+      sourceIds: [107],
+      enableForThisRun: true,
+      url: "https://arbitrary.example",
+    },
+  ])
+    assert.equal((await handleOperations(request(payload), settings)).status, 400);
+});

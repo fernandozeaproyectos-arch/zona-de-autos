@@ -3,7 +3,7 @@ import { backendFetch } from "./backend-fetch.server.ts";
 
 type Settings = Record<string, string | undefined>;
 const tables = ["articles", "sources", "companies", "company_aliases", "people", "rankings"];
-const actions = ["health", "select", "insert", "update", "delete"];
+const actions = ["health", "select", "insert", "update", "delete", "rss_run"];
 const json = (status: number, body: unknown) =>
   Response.json(body, {
     status,
@@ -81,7 +81,8 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 6,
+      version: 7,
+      rssRunViaConnector: true,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,
       newsEngine: settings["NEWS_RSS_ENABLED"] === "true" ? "rss" : "rss-disabled",
@@ -104,6 +105,39 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       actions,
     });
   if (!backendReady) return json(503, { error: "Lovable Cloud server credentials unavailable" });
+  if (action === "rss_run") {
+    const ids = input["sourceIds"];
+    const limit = input["limit"] ?? 1;
+    if (
+      input["enableForThisRun"] !== true ||
+      !Array.isArray(ids) ||
+      ids.length < 1 ||
+      ids.length > 10 ||
+      ids.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) ||
+      new Set(ids).size !== ids.length ||
+      typeof limit !== "number" ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 5 ||
+      Object.keys(input).some(
+        (key) => !["action", "sourceIds", "limit", "enableForThisRun"].includes(key),
+      )
+    )
+      return json(400, {
+        error: "RSS requires explicit enableForThisRun=true, 1–10 unique sourceIds and limit 1–5",
+      });
+    try {
+      const { runRssFromOperations } = await import("./rss-operations.server.ts");
+      const result = await runRssFromOperations(ids as number[], limit, settings);
+      return json(result.errors ? 207 : 200, {
+        ...result,
+        trigger: "operations-rss-run",
+        configurationPersisted: false,
+      });
+    } catch {
+      return json(503, { error: "RSS execution failed; no manual publication fallback was used" });
+    }
+  }
   const table = input["table"];
   if (typeof table !== "string" || !tables.includes(table))
     return json(403, { error: "Table not allowed" });

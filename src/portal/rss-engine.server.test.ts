@@ -25,11 +25,18 @@ function fakeDb({
     gte: () => headQuery,
     lt: () => Promise.resolve({ count: publishedCount, error: null }),
   };
+  const sourceIn = vi
+    .fn()
+    .mockResolvedValue({
+      data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
+      error: null,
+    });
   const from = vi.fn().mockImplementation((table: string) => ({
     select: (_columns: string, options?: { head?: boolean }) =>
       options?.head
         ? headQuery
         : {
+            in: sourceIn,
             eq: (field: string) =>
               table === "sources"
                 ? Promise.resolve({
@@ -46,7 +53,7 @@ function fakeDb({
           },
     insert,
   }));
-  return { db: { from, rpc } as unknown as SupabaseClient<Database>, rpc, from, insert };
+  return { db: { from, rpc } as unknown as SupabaseClient<Database>, rpc, from, insert, sourceIn };
 }
 beforeEach(() => vi.clearAllMocks());
 describe("scheduled RSS safety", () => {
@@ -130,6 +137,11 @@ describe("scheduled RSS safety", () => {
     const duplicateFacts = fakeDb({ factsDuplicate: true });
     expect((await ingestRss(duplicateFacts.db, settings, now)).duplicates).toBe(1);
     expect(duplicateFacts.insert).not.toHaveBeenCalled();
+    const scoped = fakeDb();
+    expect(
+      (await ingestRss(scoped.db, settings, now, { sourceIds: [1], maxPublications: 1 })).published,
+    ).toBe(1);
+    expect(scoped.sourceIn).toHaveBeenCalledWith("id", [1]);
     const inserted = insert.mock.calls[0]?.[0];
     expect(inserted.summary_es).toBe(JSON.parse(inserted.body_es).paragraphs[0]);
     expect(inserted.title_es).toContain("Nissan Kicks");

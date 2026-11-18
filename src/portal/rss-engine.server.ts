@@ -87,6 +87,7 @@ export async function ingestRss(
   db: SupabaseClient<Database>,
   settings: Record<string, string | undefined> = process.env,
   now = new Date(),
+  options: { sourceIds?: number[]; maxPublications?: number } = {},
 ) {
   const summary = {
     pipeline: "narrative-glossary-v2",
@@ -120,9 +121,12 @@ export async function ingestRss(
       .gte("fetched_at", Math.floor(windowStart / 1000))
       .lt("fetched_at", Math.floor(windowEnd / 1000));
     if (countError || alreadyPublished === null) throw new Error("edition_count_unavailable");
-    const capacity = Math.max(0, 5 - alreadyPublished);
+    const capacity = Math.min(options.maxPublications ?? 5, Math.max(0, 5 - alreadyPublished));
     if (!capacity) return { ...summary, skipped: "edition_full" };
-    const { data: sources, error } = await db.from("sources").select("*").eq("active", 1);
+    const sourceQuery = db.from("sources").select("*");
+    const { data: sources, error } = options.sourceIds?.length
+      ? await sourceQuery.in("id", options.sourceIds)
+      : await sourceQuery.eq("active", 1);
     if (error) throw new Error("sources_unavailable");
     const queue: Array<
       ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }

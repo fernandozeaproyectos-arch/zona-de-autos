@@ -2,6 +2,8 @@
 
 ## Estado real
 
+Corrección de acceso preparada: conector versión 7 con acción autenticada `rss_run`, ejecución real del motor con fuentes explícitas y límite de una nota para la prueba. Véase `operations/EJECUTAR-RSS-DESDE-CODEX.md`. La llamada previa a la ruta del cron con la credencial del conector fue HTTP 401; no se considera ejecutada la ingesta. Esta corrección debe estar publicada antes de usar la nueva acción.
+
 Primera publicación editorial de prueba realizada mediante el conector existente: artículo **167**, «Renault México anuncia cinco años de mantenimiento para Mégane E-Tech». URL pública: https://zonadeautos.com/news/cerrando-2026-con-broche-de-oro-renault-fortalece-su-propuesta-de-valo-167 . Verificado HTTP 200, texto y portada cargados a 1440 y 390 px, seis párrafos de contenido y sin desbordamiento horizontal. Nota redactada a partir de los datos del comunicado del 17/11 archivado en el repositorio, con infografía SVG original; no se reutilizó la fotografía del fabricante. Se creó la fuente Renault México con active=0 para identificar la procedencia de esta publicación puntual. No se modificaron artículos anteriores. Evidencia en `operations/evidence/2026-11-18/PRIMERA-NOTA-PUBLICADA.json`.
 
 Esta publicación comprueba el camino de inserción y lectura de noticias. **No comprueba que el motor RSS automático esté habilitado**. La configuración RSS no fue alterada. Directorio de 50 fuentes candidatas: `sources/CATALOGO-50.md`; no son 50 feeds operativos ni se activaron en bloque. Se guardó un borrador de acceso de red para poder validarlas, pendiente de aplicación por el propietario en la configuración de Codex.
