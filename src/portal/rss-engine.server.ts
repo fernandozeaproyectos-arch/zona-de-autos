@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { composeEditorial } from "./rss-editorial";
 import { sourceFetch } from "./rss-fetch.server";
 import { extractStory, relevance, validateStory } from "./rss-content";
 const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
@@ -75,7 +76,9 @@ export async function ingestRss(
   try {
     const { data: sources, error } = await db.from("sources").select("*").eq("active", 1);
     if (error) throw new Error("sources_unavailable");
-    const queue: Array<ReturnType<typeof feedEntries>[number] & { source_id: number }> = [];
+    const queue: Array<
+      ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }
+    > = [];
     for (const source of sources || []) {
       if (Date.now() > deadline) break;
       try {
@@ -96,7 +99,7 @@ export async function ingestRss(
             continue;
           }
           if (relevance(item["title"], item["summary"]) > 0)
-            queue.push({ ...item, source_id: source.id });
+            queue.push({ ...item, source_id: source.id, source_name: source.name });
         }
       } catch {
         summary.errors++;
@@ -144,6 +147,27 @@ export async function ingestRss(
           summary.duplicates++;
           continue;
         }
+        const draft = composeEditorial({
+          title: story.title,
+          paragraphs: story.paragraphs,
+          sourceName: item.source_name,
+          url,
+        });
+        if (!draft) {
+          summary.rejected++;
+          continue;
+        }
+        const editorialGuid = `rss-editorial-v1:${createHash("sha256").update(draft.fingerprint).digest("hex")}`;
+        const { data: sameFacts, error: factsError } = await db
+          .from("articles")
+          .select("id")
+          .eq("guid", editorialGuid)
+          .limit(1);
+        if (factsError) throw new Error("dedup_unavailable");
+        if (sameFacts?.length) {
+          summary.duplicates++;
+          continue;
+        }
         const cover = await sourceFetch(story.image!, 10_000_000);
         if (!/^image\/(jpeg|png|webp)/i.test(cover.contentType) || cover.body.length < 15000) {
           summary.rejected++;
@@ -173,16 +197,24 @@ export async function ingestRss(
           }
           media.push(asset);
         }
-        const lead = story.paragraphs.find((p) => p.length > 80)!;
         const { error: insertError } = await db.from("articles").insert({
           source_id: item["source_id"],
-          guid: item["guid"] || url,
+          guid: editorialGuid,
           url,
           url_hash: hash,
           title_orig: story.title,
-          title_es: story.title,
-          summary_es: lead,
-          body_es: JSON.stringify({ version: 1, paragraphs: story.paragraphs, media }),
+          title_es: draft.title,
+          summary_es: draft.summary,
+          body_es: JSON.stringify({
+            version: 1,
+            paragraphs: draft.paragraphs,
+            media,
+            editorial: {
+              version: draft.templateVersion,
+              facts: draft.facts,
+              source_guid: item["guid"] || url,
+            },
+          }),
           image_path: story.image,
           image_url: story.image,
           status: "published",

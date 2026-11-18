@@ -6,7 +6,7 @@ import { sourceFetch } from "./rss-fetch.server";
 import { feedEntries, ingestRss, canonicalSourceUrl } from "./rss-engine.server";
 const settings = { NEWS_RSS_ENABLED: "true", NEWS_RSS_ALLOWED_HOSTS: "source.example" };
 const now = new Date("2026-11-17T14:00:00Z");
-function fakeDb({ busy = false, duplicate = false, fail = false } = {}) {
+function fakeDb({ busy = false, duplicate = false, fail = false, factsDuplicate = false } = {}) {
   const insert = vi.fn().mockResolvedValue({ error: null });
   const rpc = vi
     .fn()
@@ -15,13 +15,19 @@ function fakeDb({ busy = false, duplicate = false, fail = false } = {}) {
     );
   const from = vi.fn().mockImplementation((table: string) => ({
     select: () => ({
-      eq: () =>
+      eq: (field: string) =>
         table === "sources"
           ? Promise.resolve({
-              data: [{ id: 1, url: "https://source.example/rss" }],
+              data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
               error: fail ? {} : null,
             })
-          : { limit: () => Promise.resolve({ data: duplicate ? [{ id: 9 }] : [], error: null }) },
+          : {
+              limit: () =>
+                Promise.resolve({
+                  data: duplicate || (factsDuplicate && field === "guid") ? [{ id: 9 }] : [],
+                  error: null,
+                }),
+            },
     }),
     insert,
   }));
@@ -72,14 +78,19 @@ describe("scheduled RSS safety", () => {
     expect((await ingestRss(db, settings, now)).errors).toBe(1);
     expect(insert).not.toHaveBeenCalled();
   });
-  it("publishes only the full source text, with original media and cover", async () => {
+  it("composes evidence-based news and retains original media and cover", async () => {
     const { db, insert } = fakeDb();
-    const blocks = Array.from(
-      { length: 4 },
-      (_, i) =>
-        `Párrafo ${i + 1}. La nueva camioneta llega a México tras la presentación realizada por el fabricante. La información describe las características del vehículo y su disponibilidad en el mercado mexicano. El texto conserva los detalles originales del lanzamiento sin añadir cifras, precios, conclusiones ni supuestos que no estén expresamente confirmados en la noticia de origen.`,
+    const details = [
+      "El Nissan Kicks llega a México con un precio inicial de 550.000 pesos mexicanos.",
+      "El Nissan Kicks entrega 180 hp.",
+      "El Nissan Kicks tiene un par motor de 250 Nm.",
+      "El Nissan Kicks ofrece una autonomía de hasta 500 km en ciclo WLTP.",
+    ];
+    const blocks = details.map(
+      (detail) =>
+        `${detail} La información describe las características del vehículo y su disponibilidad en el mercado mexicano. Los detalles de la presentación proceden de la publicación de origen y se conservan sin modificar nombres, cifras, unidades o referencias de mercado. La información adicional explica las características de la camioneta presentada por el fabricante.`,
     );
-    const html = `<html lang="es-MX"><head><meta property="og:image" content="https://cdn.example/cover.jpg"></head><body><h1>Una nueva camioneta llega a México</h1><article>${blocks.map((p) => `<p>${p}</p>`).join("")}<img src="https://cdn.example/interior.jpg"><iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe></article></body></html>`;
+    const html = `<html lang="es-MX"><head><meta property="og:image" content="https://cdn.example/cover.jpg"></head><body><h1>Nissan Kicks llega a México</h1><article>${blocks.map((p) => `<p>${p}</p>`).join("")}<img src="https://cdn.example/interior.jpg"><iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe></article></body></html>`;
     vi.mocked(sourceFetch).mockImplementation(async (url) =>
       url.endsWith("/rss")
         ? {
@@ -94,10 +105,16 @@ describe("scheduled RSS safety", () => {
     );
     const result = await ingestRss(db, settings, now);
     expect(result.published).toBe(1);
+    const duplicateFacts = fakeDb({ factsDuplicate: true });
+    expect((await ingestRss(duplicateFacts.db, settings, now)).duplicates).toBe(1);
+    expect(duplicateFacts.insert).not.toHaveBeenCalled();
     const inserted = insert.mock.calls[0]?.[0];
-    expect(inserted.summary_es).toBe(blocks[0]);
+    expect(inserted.summary_es).not.toBe(blocks[0]);
+    expect(inserted.title_es).toContain("Nissan Kicks");
+    expect(inserted.guid).toMatch(/^rss-editorial-v1:/);
+    expect(JSON.parse(inserted.body_es).editorial.facts).toHaveLength(4);
+    expect(JSON.parse(inserted.body_es).paragraphs.join(" ")).toContain("550.000 pesos mexicanos");
     expect(JSON.parse(inserted.body_es)).toMatchObject({
-      paragraphs: blocks,
       media: [
         { type: "image", url: "https://cdn.example/interior.jpg" },
         { type: "embed", url: "https://www.youtube-nocookie.com/embed/abcdefghijk" },
