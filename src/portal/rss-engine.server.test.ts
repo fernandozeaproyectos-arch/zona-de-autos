@@ -74,7 +74,7 @@ describe("scheduled RSS safety", () => {
       expect(rpc).toHaveBeenCalledWith("claim_portal_ingestion");
     }
   });
-  it("does not fetch sources after five publications in the current half-hour", async () => {
+  it("does not fetch sources after five publications in the current five-minute window", async () => {
     const { db, rpc, insert } = fakeDb({ publishedCount: 5 });
     expect((await ingestRss(db, settings, now)).skipped).toBe("edition_full");
     expect(sourceFetch).not.toHaveBeenCalled();
@@ -280,7 +280,7 @@ it("discovers an advertised feed before deduplicating articles", async () => {
   expect(insert).not.toHaveBeenCalled();
 });
 
-it("publishes up to five complete stories per half-hour, respecting publications already counted", async () => {
+it("publishes up to five complete stories per five-minute window, respecting publications already counted", async () => {
   const feed = `<rss><channel>${Array.from(
     { length: 6 },
     (_, i) =>

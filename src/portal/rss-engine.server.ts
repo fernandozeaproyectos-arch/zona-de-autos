@@ -1,3 +1,4 @@
+import { rssPublicationWindow } from "./rss-cadence";
 import type { RssTrace, RssStage } from "./rss-trace.server";
 import { createHash } from "node:crypto";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
@@ -140,8 +141,7 @@ export async function ingestRss(
   if (!lock) return { ...summary, skipped: "busy" };
   const started = Date.now();
   const deadline = started + 90000;
-  const windowStart = Math.floor(now.getTime() / 1800000) * 1800000;
-  const windowEnd = windowStart + 1800000;
+  const { start: windowStart, end: windowEnd, edition } = rssPublicationWindow(now.getTime());
   try {
     const { count: alreadyPublished, error: countError } = await step("edition_count", () =>
       db
@@ -163,7 +163,7 @@ export async function ingestRss(
     const queue: Array<
       ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }
     > = [];
-    const pending = rotateRssSources(sources || [], Math.floor(windowStart / 1800000));
+    const pending = rotateRssSources(sources || [], edition);
     const inspectSource = async (source: (typeof pending)[number]) => {
       summary.sourcesAttempted++;
       const endSource = trace?.begin("feed_scan", { sourceId: source.id });
@@ -214,7 +214,8 @@ export async function ingestRss(
           ) {
             // Same 72h rule applied later; skipping here avoids fetching stale articles.
             summary.rejected++;
-            summary.rejectReasons["invalid_date"] = (summary.rejectReasons["invalid_date"] || 0) + 1;
+            summary.rejectReasons["invalid_date"] =
+              (summary.rejectReasons["invalid_date"] || 0) + 1;
             continue;
           }
           if (feedPriority(item["title"], item["summary"]) > 0)

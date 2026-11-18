@@ -1,0 +1,5 @@
+Actualiza el cron administrado existente ID 1 de Zona de Autos a */5 * * * * (cada cinco minutos, 24/7). Conserva POST /api/public/ingest, cuerpo {}, autenticación administrada y trabajo en segundo plano con waitUntil. No crees otro cron, no cambies Vault ni ejecutes SQL legado. El propietario ya autorizó este cambio.
+
+Publica la versión actual de release/phase18-review-20261105: el motor tiene ventanas de cinco minutos y hasta cinco notas por ventana; conserva blogs, deduplicación y las correcciones de filtros. No modificar main ni artículos existentes.
+
+Comprueba que el job ID 1 tenga realmente */5 * * * *, que health devuelva versión 14 e intervalMinutes:5 y que una llamada programada reciba 202 y termine en segundo plano. Entrega los contadores de esa ejecución y las URLs de cualquier nota creada. Un 202 solo demuestra aceptación; si publica cero, informa sus motivos. La configuración declarada por health no sustituye consultar el calendario real del programador.

@@ -1,0 +1,19 @@
+{
+  "pipeline": "narrative-glossary-v2",
+  "failures": [],
+  "rejectReasons": {
+    "outside_editorial_scope": 11,
+    "invalid_date": 37
+  },
+  "published": 5,
+  "duplicates": 3,
+  "rejected": 48,
+  "errors": 0,
+  "sources": 5,
+  "sourcesRequested": 5,
+  "sourcesAttempted": 5,
+  "media_omitted": 19,
+  "skipped": "",
+  "trigger": "operations-rss-run",
+  "configurationPersisted": false
+}

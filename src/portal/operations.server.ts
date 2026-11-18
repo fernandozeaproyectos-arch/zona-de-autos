@@ -1,3 +1,4 @@
+import { rssIntervalMinutes, rssCronExpression } from "./rss-cadence.ts";
 import { scheduledRssSettings, scheduledRssSourceFocus } from "./rss-schedule.server.ts";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { rssFetchTransport } from "./rss-fetch.server.ts";
@@ -84,7 +85,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 13,
+      version: 14,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
@@ -99,9 +100,9 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       rssConfigurationSource: "server-deployment-policy",
       schedulerStatus: "not_observed",
       schedule: {
-        intervalMinutes: 30,
+        intervalMinutes: rssIntervalMinutes,
         maxPublications: 5,
-        cron: "*/30 * * * *",
+        cron: rssCronExpression,
         mode: "24x7",
         timeZone: "America/Bogota",
       },

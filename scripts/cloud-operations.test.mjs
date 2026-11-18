@@ -152,7 +152,8 @@ test("health distinguishes enabled RSS from a verified scheduler without exposin
     assert.equal(body.schedulerStatus, "not_observed");
     assert.equal(body.schedule.timeZone, "America/Bogota");
     assert.equal(body.schedule.mode, "24x7");
-    assert.equal(body.schedule.cron, "*/30 * * * *");
+    assert.equal(body.schedule.intervalMinutes, 5);
+    assert.equal(body.schedule.cron, "*/5 * * * *");
     assert.equal(body.schedule.start, undefined);
     assert.equal(JSON.stringify(body).includes(settings.SUPABASE_SERVICE_ROLE_KEY), false);
     assert.equal(JSON.stringify(body).includes("source.example"), false);
