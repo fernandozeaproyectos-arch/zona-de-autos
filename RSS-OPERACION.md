@@ -2,6 +2,8 @@
 
 ## Activación permanente autorizada: versión 10
 
+18/11/2026 16:10–16:20 UTC: revisión de rechazos con muestras reales. El extractor lee bien título, texto y fecha en Autos Actual, Autodesign y Renault; AMDA publica páginas de listado/PDF y se rechaza correctamente. Rechazos de fecha correctos (notas de más de 72 h). Falsos rechazos corregidos en `relevance`: marcas sin palabra genérica de vehículo (p. ej. «Mazda MX-5 … llega a México»), la palabra «podría» en el cuerpo (ahora las exclusiones solo aplican al titular), «automotores», «sedán», «Sudamérica». Extractos sin región entran a la cola con prioridad baja; el cuerpo completo sigue exigiendo México/Latinoamérica. Filtro de 72 h antes de descargar y máximo 15 descargas de artículos por ejecución. Nuevas fuentes activas: 149 Auto Test (autotest.com.ar/feed/) y 150 Parabrisas (parabrisas.perfil.com/feed); permisos de texto e imagen de estas dos no verificados individualmente. Cron 1 y segundo plano sin cambios.
+
 El propietario autorizó activar el motor. Se activaron en Cloud las siete fuentes legibles de la prueba real de 50 candidatos. La política de servidor `src/portal/rss-schedule.server.ts` reemplaza la activación basada únicamente en variables antiguas para `/api/public/ingest`. Véase [configuración y estado verificable](operations/RSS-50-FUENTES.md). El cron existente se conserva: no crear otro. **Pendiente publicar versión 10 y comprobar una llamada programada real.** Las observaciones anteriores se conservan debajo como historial.
 
 ## Estado real
