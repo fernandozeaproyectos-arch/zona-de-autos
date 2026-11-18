@@ -1,6 +1,6 @@
 # Replacement import
 - [x] Request publication of latest release and test production ingestion (2026-11-18 03:09 UTC, authorized up to 12 credits); job 1 preserved, 23 tests passed, ingestion HTTP 200 with narrative pipeline but disabled and zero new articles. Evidence: operations/evidence/2026-11-18/PUBLICACION-0309.md.
-- [ ] Confirm completion/reachability of requested deployment — publish control scheduled it, but subsequent homepage check failed and health returned HTTP 403; requires successful production verification.
+- [ ] Confirm requested deployment version — public homepage and existing article 165 subsequently verified in desktop/mobile browser with HTTP 200 and no JavaScript errors; health still unverified, so the exact release identity is not certified.
 - [x] Research official manufacturer Mexico sources and archive live terms in operations/evidence/2026-11-18; preserve job 1 and exclude Motorpasión/restricted photos.
 - [ ] Complete manufacturer-source validation and activation — waiting on proof of accreditation or written permission covering Zona de Autos and identified images; then validate feed/extraction, publish a valid note and verify an enabled scheduled run (authorized up to 12 credits).
 - [ ] Complete authorized RSS 24/7 activation — blocked on regional sources with verified republication rights (including covers/media); existing managed job 1 runs */30 but production ingestion reports disabled, and operations health rejects the available token.
@@ -11,4 +11,4 @@
 - [x] Verify public pages, admin source CRUD and non-admin denial with disposable users.
 - [ ] Owner supplies administrator email, then verifies sign-in — no unconfirmed administrator address remains authorized.
 - [ ] Verify enabled scheduled production ingestion and eligible new article — scheduled HTTP 200 requests observed at 00:30 and 01:00 UTC on 2026-11-18, but immediate production call reports disabled; no eligible publication verified.
-- [ ] Confirm replacement at published domain after deployment.
+- [x] Confirm public replacement reachability at published domain: homepage and existing article open in desktop/mobile browser; this does not certify RSS activation or exact deployment version.

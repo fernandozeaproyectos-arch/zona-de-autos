@@ -12,6 +12,10 @@
 - Lectura de respuestas HTTP conservadas: 02:00:08, 02:30:08 y 03:00:08 UTC, todas HTTP 200, sin timeout y `skipped:"disabled"`. Son evidencia de respuestas anteriores a esta solicitud de publicación, no de una ejecución programada habilitada posterior. El programador no expone aquí historial detallado del job; no se atribuyó una ejecución habilitada por inferencia.
 - 23 pruebas pasaron: motor RSS (11), compositor narrativo (7) y extracción de contenido (5).
 
+## Comprobación posterior en navegador
+
+La portada pública respondió HTTP 200 tanto a 1280 px como a 390 px; mostró 22 enlaces de noticias y no produjo errores JavaScript. Se abrió la noticia existente 165 desde la portada en ambos tamaños: imagen y 13 párrafos visibles, sin ser una publicación RSS nueva. También se comprobó el tema oscuro en computadora. Esto verifica acceso público y lectura, no identifica el despliegue por versión ni prueba activación del motor. No se modificó la presentación ni las noticias.
+
 ## Activación no resuelta
 
 La documentación de permisos conservada en `VALIDACION.md` sigue pendiente de acreditación o autorización escrita aplicable a Zona de Autos y a las imágenes identificadas. No se aportó nueva evidencia en esta solicitud. No se habilitaron fuentes no autorizadas, no se usó Motorpasión ni fotografías restringidas, y no se relajaron filtros para publicar una nota artificialmente.
