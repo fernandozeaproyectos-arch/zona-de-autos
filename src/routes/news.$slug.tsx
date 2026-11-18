@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, redirect, Link } from "@tanstack/react-router";
 import { getArticles } from "@/portal/functions";
 import { headMeta } from "@/portal/model";
+import { articleSchema, jsonLd } from "@/portal/seo";
 import { relatedArticles } from "@/portal/related";
 import { ArticleNewsletter, ArticleSidebar, ArticleView } from "@/portal/news";
 export const Route = createFileRoute("/news/$slug")({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/news/$slug")({
       loaderData?.article.summary_es.slice(0, 155) || "Noticias de la industria automotriz.",
       loaderData?.article.image_path || undefined,
       "article",
+      loaderData?.article ? `/news/${loaderData.article.slug}` : undefined,
     ),
   component: () => {
     const { article: a, related } = Route.useLoaderData();
@@ -31,16 +33,7 @@ export const Route = createFileRoute("/news/$slug")({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "NewsArticle",
-              headline: a.title_es,
-              description: a.summary_es,
-              image: a.image_path,
-              datePublished: new Date((a.published_at || a.fetched_at) * 1000).toISOString(),
-              author: { "@type": "Organization", name: a.source_name },
-              publisher: { "@type": "Organization", name: "ZonaDeAutos.com" },
-            }).replace(/</g, "\\u003c"),
+            __html: jsonLd(articleSchema(a)),
           }}
         />
         <div className="article-layout">

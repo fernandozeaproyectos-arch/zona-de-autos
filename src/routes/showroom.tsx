@@ -9,6 +9,9 @@ export const Route = createFileRoute("/showroom")({
       "Showroom 3D",
       "Próximamente: recorridos exteriores e interiores de vehículos.",
       image,
+      "website",
+      "/showroom",
+      true,
     ),
   component: () => (
     <>

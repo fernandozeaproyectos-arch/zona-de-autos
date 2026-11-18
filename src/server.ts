@@ -56,7 +56,11 @@ export default {
         const { handleOperations } = await import("./portal/operations.server");
         return await handleOperations(request, process.env);
       }
-      if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
+      if (url.pathname === "/news-sitemap.xml") {
+        url.pathname = "/api/public/sitemap.xml";
+        url.search = "?kind=news";
+        request = new Request(url, request);
+      } else if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
         url.pathname = `/api/public${url.pathname}`;
         request = new Request(url, request);
       } else if (
@@ -71,6 +75,15 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const result = await normalizeCatastrophicSsrResponse(response);
+      if (result.status >= 400 || /^\/(panel|auth|search)(\/|$)/.test(url.pathname)) {
+        const headers = new Headers(result.headers);
+        headers.set("X-Robots-Tag", "noindex, follow");
+        return new Response(result.body, {
+          status: result.status,
+          statusText: result.statusText,
+          headers,
+        });
+      }
       return result;
     } catch (error) {
       console.error(error);

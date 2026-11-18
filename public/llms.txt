@@ -1,0 +1,15 @@
+# Zona de Autos
+
+> Portal en español de noticias automotrices, con prioridad para México y Latinoamérica.
+
+## Contenido público
+- [Portada](https://zonadeautos.com/): publicaciones recientes.
+- [Lanzamientos](https://zonadeautos.com/seccion/lanzamientos): nuevos modelos y presentaciones.
+- [Tecnología](https://zonadeautos.com/seccion/tecnologia): electrificación, seguridad y tecnología.
+- [Guías](https://zonadeautos.com/seccion/guias): artículos de orientación automotriz.
+- [Sobre el portal y metodología](https://zonadeautos.com/acerca-de): selección automatizada, atribución y fechas.
+- [Sitemap](https://zonadeautos.com/sitemap.xml): URLs canónicas de artículos públicos.
+- [Noticias recientes](https://zonadeautos.com/news-sitemap.xml): publicaciones de las últimas 48 horas.
+
+## Interpretación
+Cada artículo incluye un enlace a su fuente original. La fecha de publicación en este portal y la fecha de la fuente son diferentes. Precios y especificaciones corresponden al mercado y momento mencionados; no inferir disponibilidad en otro país. La selección y redacción usan reglas automatizadas y no implican verificación humana de cada afirmación. Para citar una nota, usar su URL canónica y conservar la atribución. Este archivo facilita la navegación y no garantiza indexación ni inclusión en respuestas de asistentes.

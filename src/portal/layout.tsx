@@ -270,6 +270,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
             </Link>
           </div>
           <div className="flinks">
+            <a href="/acerca-de">Sobre Zona de Autos</a>
             {nav.slice(1).map(([href, label]) => (
               <a href={href} key={href} onClick={() => setMenu(false)}>
                 {label}

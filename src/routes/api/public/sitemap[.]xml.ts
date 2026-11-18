@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { articleSlug } from "@/portal/model";
+import { renderSitemap, type SitemapArticle } from "@/portal/sitemap";
 export const Route = createFileRoute("/api/public/sitemap.xml")({
   server: {
     handlers: {
@@ -19,23 +19,29 @@ export const Route = createFileRoute("/api/public/sitemap.xml")({
             },
           },
         });
-        const { data, error } = await db
-          .from("articles")
-          .select("id,title_en,title_orig,title_es,published_at,fetched_at");
-        if (error) return new Response("Unavailable", { status: 503 });
-        const base = new URL(request.url).origin;
-        const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        const urls = [
-          "/",
-          "/seccion/lanzamientos",
-          "/seccion/tecnologia",
-          "/seccion/guias",
-          "/showroom",
-          ...(data || []).map((a) => `/news/${articleSlug(a)}`),
-        ];
+        const rows: SitemapArticle[] = [];
+        // PostgREST caps each response; page explicitly instead of silently losing older URLs.
+        for (let offset = 0; offset < 49000; offset += 1000) {
+          const { data, error } = await db
+            .from("articles")
+            .select("id,title_en,title_orig,title_es,published_at,fetched_at,updated_at")
+            .eq("status", "published")
+            .order("id", { ascending: false })
+            .range(offset, offset + 999);
+          if (error) return new Response("Unavailable", { status: 503 });
+          rows.push(...(data || []));
+          if (!data || data.length < 1000) break;
+          if (offset === 48000) return new Response("Sitemap needs partitioning", { status: 503 });
+        }
         return new Response(
-          `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(base + p)}</loc></url>`).join("")}</urlset>`,
-          { headers: { "Content-Type": "application/xml" } },
+          renderSitemap(rows, new URL(request.url).searchParams.get("kind") === "news"),
+          {
+            headers: {
+              "Content-Type": "application/xml; charset=utf-8",
+              "Cache-Control": "public, max-age=300",
+              "X-Content-Type-Options": "nosniff",
+            },
+          },
         );
       },
     },

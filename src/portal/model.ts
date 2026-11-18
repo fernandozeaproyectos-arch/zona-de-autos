@@ -108,19 +108,42 @@ export function inSection(
   const text = `${a.title_es} ${a.title_en || ""} ${a.summary_es}`.toLowerCase();
   return (keywords[section] || []).some((k) => text.includes(k));
 }
-export function headMeta(title: string, description: string, image?: string, type = "website") {
+export function headMeta(
+  title: string,
+  description: string,
+  image?: string,
+  type = "website",
+  path?: string,
+  noindex = false,
+) {
+  const canonical = path ? new URL(path, "https://zonadeautos.com").href : undefined;
+  const socialImage = image?.startsWith("https://")
+    ? image
+    : "https://zonadeautos.com/descarga.png";
   return {
+    links: canonical ? [{ rel: "canonical", href: canonical }] : [],
     meta: [
       { title: `${title} — ZonaDeAutos.com` },
+      {
+        name: "robots",
+        content: noindex
+          ? "noindex, follow"
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
+      { property: "og:site_name", content: "Zona de Autos" },
+      { property: "og:locale", content: "es_MX" },
+      ...(canonical ? [{ property: "og:url", content: canonical }] : []),
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
       { name: "description", content: description },
       { property: "og:title", content: `${title} — ZonaDeAutos.com` },
       { property: "og:description", content: description },
       { property: "og:type", content: type },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(image?.startsWith("https://")
+      ...(socialImage?.startsWith("https://")
         ? [
-            { property: "og:image", content: image },
-            { name: "twitter:image", content: image },
+            { property: "og:image", content: socialImage },
+            { name: "twitter:image", content: socialImage },
           ]
         : []),
     ],

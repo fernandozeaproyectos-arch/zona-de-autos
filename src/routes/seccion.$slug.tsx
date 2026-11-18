@@ -16,7 +16,10 @@ export const Route = createFileRoute("/seccion/$slug")({
   head: ({ params }) =>
     headMeta(
       sectionNames[params.slug] || "Sección",
-      `Noticias de ${sectionNames[params.slug] || "automóviles"} desde las fuentes originales.`,
+      `Noticias de ${sectionNames[params.slug] || "automóviles"} de México y Latinoamérica.`,
+      undefined,
+      "website",
+      `/seccion/${params.slug}`,
     ),
   component: () => {
     const { slug } = Route.useParams();

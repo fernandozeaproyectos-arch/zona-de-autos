@@ -4,7 +4,7 @@ export const Route = createFileRoute("/api/public/robots.txt")({
     handlers: {
       GET: ({ request }) =>
         new Response(
-          `User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /auth\nSitemap: ${new URL(request.url).origin}/sitemap.xml\n`,
+          `User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /auth\nDisallow: /api/\nSitemap: https://zonadeautos.com/sitemap.xml\nSitemap: https://zonadeautos.com/news-sitemap.xml\n`,
           { headers: { "Content-Type": "text/plain" } },
         ),
     },

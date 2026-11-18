@@ -19,9 +19,11 @@ export const Route = createFileRoute("/")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(options(deps["page"])),
   head: ({ loaderData }) =>
     headMeta(
-      "Noticias automotrices de Latinoamérica",
-      "Lanzamientos, tecnología y novedades del automóvil desde las fuentes originales.",
+      "Noticias de autos en México y Latinoamérica",
+      "Noticias de autos en México y Latinoamérica: lanzamientos, precios, tecnología y novedades de la industria automotriz.",
       loaderData?.articles[0]?.image_path || undefined,
+      "website",
+      loaderData && loaderData.page > 1 ? `/?page=${loaderData.page}` : "/",
     ),
   component: Home,
 });

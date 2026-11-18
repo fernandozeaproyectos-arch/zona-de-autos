@@ -1,0 +1,91 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "canonical": "https://zonadeautos.com/",
+    "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    "headerRobots": null,
+    "schemas": 1
+  },
+  {
+    "path": "/?page=2",
+    "status": 200,
+    "canonical": "https://zonadeautos.com/?page=2",
+    "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    "headerRobots": null,
+    "schemas": 1
+  },
+  {
+    "path": "/news/bmw-prepara-bater-as-para-el-ix5-en-estados-unidos-esto-significa-para-169",
+    "status": 200,
+    "canonical": "https://zonadeautos.com/news/bmw-prepara-bater-as-para-el-ix5-en-estados-unidos-esto-significa-para-169",
+    "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    "headerRobots": null,
+    "schemas": 2
+  },
+  {
+    "path": "/acerca-de",
+    "status": 200,
+    "canonical": "https://zonadeautos.com/acerca-de",
+    "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    "headerRobots": null,
+    "schemas": 1
+  },
+  {
+    "path": "/search",
+    "status": 200,
+    "robots": "noindex, follow",
+    "headerRobots": "noindex, follow",
+    "schemas": 1
+  },
+  {
+    "path": "/auth",
+    "status": 200,
+    "robots": "noindex, follow",
+    "headerRobots": "noindex, follow",
+    "schemas": 1
+  },
+  {
+    "path": "/missing-seo-test",
+    "status": 404,
+    "robots": "index, follow",
+    "headerRobots": "noindex, follow",
+    "schemas": 1
+  },
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  },
+  {
+    "path": "/news-sitemap.xml",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  },
+  {
+    "path": "/llms.txt",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  },
+  {
+    "path": "/favicon.ico",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  },
+  {
+    "path": "/site.webmanifest",
+    "status": 200,
+    "headerRobots": null,
+    "schemas": 0
+  }
+]

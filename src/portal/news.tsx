@@ -329,10 +329,25 @@ export function ArticleView({ article: a }: { article: Article }) {
       <div className="inner">
         <p className="cover-caption">Imagen de la información de origen: {a.source_name}.</p>
         <div className="article-byline">
-          {a.source_name} ·{" "}
-          {new Date((a.published_at || a.fetched_at) * 1000).toLocaleDateString("es-CO", {
-            timeZone: "America/Bogota",
-          })}
+          Publicado en Zona de Autos ·{" "}
+          <time dateTime={new Date(a.fetched_at * 1000).toISOString()}>
+            {new Date(a.fetched_at * 1000).toLocaleDateString("es-MX", {
+              timeZone: "America/Bogota",
+            })}
+          </time>
+          {a.published_at ? (
+            <span>
+              {" "}
+              · Fuente: {a.source_name},{" "}
+              <time dateTime={new Date(a.published_at * 1000).toISOString()}>
+                {new Date(a.published_at * 1000).toLocaleDateString("es-MX", {
+                  timeZone: "America/Bogota",
+                })}
+              </time>
+            </span>
+          ) : (
+            <span> · Fuente: {a.source_name}</span>
+          )}
         </div>
         {paragraphs(a).map((p, i) =>
           i > 0 && isArticleHeading(p) ? (

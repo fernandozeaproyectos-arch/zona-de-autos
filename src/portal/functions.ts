@@ -33,6 +33,7 @@ export const getArticles = createServerFn({ method: "GET" })
     let query = db
       .from("articles")
       .select(articleColumns)
+      .eq("status", "published")
       .order("fetched_at", { ascending: false, nullsFirst: false })
       .order("id", { ascending: false });
     if (data.id) query = query.eq("id", data.id);

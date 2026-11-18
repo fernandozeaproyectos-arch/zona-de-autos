@@ -15,7 +15,15 @@ export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>) => ({ q: String(s["q"] || "").slice(0, 200) }),
   loaderDeps: ({ search }) => ({ q: search.q }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(options(deps["q"])),
-  head: () => headMeta("Buscar noticias", "Busca en el archivo de noticias de ZonaDeAutos.com."),
+  head: () =>
+    headMeta(
+      "Buscar noticias",
+      "Busca en el archivo de noticias de ZonaDeAutos.com.",
+      undefined,
+      "website",
+      undefined,
+      true,
+    ),
   component: () => {
     const { q } = Route.useSearch();
     const { data } = useSuspenseQuery(options(q));
