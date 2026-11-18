@@ -279,3 +279,37 @@ it("discovers an advertised feed before deduplicating articles", async () => {
   expect(sourceFetch).toHaveBeenCalledWith("https://source.example/actual-feed");
   expect(insert).not.toHaveBeenCalled();
 });
+
+it("publishes up to five complete stories per half-hour, respecting publications already counted", async () => {
+  const feed = `<rss><channel>${Array.from(
+    { length: 6 },
+    (_, i) =>
+      `<item><title>Nueva camioneta ${i} llega a México</title><link>https://source.example/story-${i}</link><pubDate>Tue, 17 Nov 2026 13:00:0${i} GMT</pubDate></item>`,
+  ).join("")}</channel></rss>`;
+  vi.mocked(sourceFetch).mockImplementation(async (url) => {
+    if (url.endsWith("/rss"))
+      return { body: Buffer.from(feed), contentType: "application/rss+xml" };
+    if (url.endsWith(".jpg")) return { body: Buffer.alloc(20000), contentType: "image/jpeg" };
+    const id = Number(url.split("story-")[1]);
+    const paragraph = `La nueva camioneta ${id} llega a México tras la presentación oficial del fabricante. El lanzamiento incorpora cambios en el diseño del vehículo y en su equipamiento para el mercado mexicano. El comunicado describe las características de esta propuesta automotriz y detalla su disponibilidad, sin anunciar precios adicionales ni condiciones diferentes a las incluidas en la información de origen.`;
+    return {
+      body: Buffer.from(
+        `<html lang="es"><head><meta property="og:image" content="https://source.example/cover.jpg"></head><body><h1>Nueva camioneta ${id} llega a México</h1><article>${Array.from({ length: 4 }, (_, n) => `<p>Detalle ${n + 1}. ${paragraph}</p>`).join("")}</article></body></html>`,
+      ),
+      contentType: "text/html",
+    };
+  });
+  for (const [publishedCount, expected] of [
+    [0, 5],
+    [3, 2],
+  ] as const) {
+    const { db, insert } = fakeDb({ publishedCount });
+    const result = await ingestRss(db, settings, now, { maxPublications: 5 });
+    expect(result.published).toBe(expected);
+    expect(insert).toHaveBeenCalledTimes(expected);
+    const inserted = insert.mock.calls.map((call) => call[0]);
+    expect(new Set(inserted.map((row) => row.guid)).size).toBe(expected);
+    // Among equally relevant stories, the newest source timestamp is considered first.
+    expect(inserted[0].url).toBe("https://source.example/story-5");
+  }
+});

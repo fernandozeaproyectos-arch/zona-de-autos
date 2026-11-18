@@ -84,7 +84,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 10,
+      version: 11,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
@@ -98,6 +98,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       schedulerStatus: "not_observed",
       schedule: {
         intervalMinutes: 30,
+        maxPublications: 5,
         cron: "*/30 * * * *",
         mode: "24x7",
         timeZone: "America/Bogota",

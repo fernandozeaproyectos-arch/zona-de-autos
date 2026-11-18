@@ -9,8 +9,16 @@ export const Route = createFileRoute("/api/public/ingest")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { ingestRss } = await import("@/portal/rss-engine.server");
         try {
-          const { scheduledRssSettings } = await import("@/portal/rss-schedule.server");
-          const result = await ingestRss(supabaseAdmin, scheduledRssSettings(process.env));
+          const { scheduledRssSettings, scheduledRssMaxPublications } =
+            await import("@/portal/rss-schedule.server");
+          const result = await ingestRss(
+            supabaseAdmin,
+            scheduledRssSettings(process.env),
+            new Date(),
+            {
+              maxPublications: scheduledRssMaxPublications,
+            },
+          );
           return Response.json(result, {
             status: result.errors ? 207 : 200,
             headers: { "Cache-Control": "no-store" },

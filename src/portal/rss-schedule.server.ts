@@ -1,5 +1,6 @@
 // Server-only deployment policy. Activation explicitly authorized by the owner.
 // Cron authentication and ingestion locking remain mandatory in the calling route.
+export const scheduledRssMaxPublications = 5;
 export const scheduledRssSourceIds = [111, 112, 122, 123, 124, 126, 107];
 const verifiedHosts = [
   "autodinamico.mx",
@@ -11,9 +12,10 @@ const verifiedHosts = [
   "autodesign.mx",
   "prensa.ren-mex.com",
 ];
-export function scheduledRssSettings(
-  settings: Record<string, string | undefined>,
-): Record<string, string | undefined> & {
+export function scheduledRssSettings(settings: Record<string, string | undefined>): Record<
+  string,
+  string | undefined
+> & {
   NEWS_RSS_ENABLED: string;
   NEWS_RSS_ALLOWED_HOSTS: string;
 } {

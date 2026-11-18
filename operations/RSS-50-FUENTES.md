@@ -27,3 +27,11 @@ Para detenerlo de emergencia, establecer `NEWS_RSS_EMERGENCY_STOP=true` en el se
 **Falta publicar esta versión en Lovable.** Después, `health` debe devolver versión 10, `rssConfigurationSource: "server-deployment-policy"`, `rssEnabled: true` y `automaticGeneration: true` si el backend está configurado. Estos indicadores prueban configuración, no ejecución del programador. Una llamada programada autenticada a `/api/public/ingest` debe devolver contadores con `skipped` distinto de `disabled`; si devuelve cero noticias por duplicados o filtros, no es necesariamente un fallo.
 
 No se dispone de acceso al panel del cron ni al secreto administrado desde este entorno; una ejecución programada tras el despliegue sigue pendiente de verificación. La publicación puntual comprobada anteriormente es el artículo 168 y no cuenta como ejecución del cron.
+
+## Portada y lote de cinco notas: versión 11
+
+El cron conserva `*/30 * * * *` y solicita explícitamente hasta cinco publicaciones, descontando las notas RSS ya publicadas en la misma ventana. El motor ya tenía ese techo global antes: un turno con una sola nota no demostraba un límite de una. Los filtros, duplicados, material disponible y presupuesto de ejecución pueden producir menos de cinco; no se insertan rellenos para alcanzar el cupo. La solicitud puntual de `operations/run-rss-once.json` también usa límite cinco.
+
+Las noticias se consultan por `fetched_at DESC, id DESC`: la llegada al portal determina el orden, independientemente de la fecha original de la fuente. Esto actualiza portada, titulares y cinco diapositivas del hero con las más recientes. En una portada abierta se consulta cada 60 segundos y al recuperar el foco; si cambia la noticia más reciente, el carrusel vuelve a la primera diapositiva. La actualización no requiere recargar manualmente la página. No se alteran fechas ni artículos almacenados.
+
+Entre noticias de igual relevancia regional, el RSS considera primero la fecha de origen más reciente. Se verificaron en pruebas tanto el lote de cinco como el cupo restante de dos si ya había tres notas publicadas en esa ventana. Publicar versión 11 en Lovable para aplicar los cambios; la prueba automatizada no sustituye la comprobación de una ejecución programada en producción.

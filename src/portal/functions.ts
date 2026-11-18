@@ -33,8 +33,8 @@ export const getArticles = createServerFn({ method: "GET" })
     let query = db
       .from("articles")
       .select(articleColumns)
-      .order("published_at", { ascending: false, nullsFirst: false })
-      .order("fetched_at", { ascending: false });
+      .order("fetched_at", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: false });
     if (data.id) query = query.eq("id", data.id);
     else query = query.limit(data.section ? 200 : 1000);
     const [{ data: rows, error }, { data: sources }] = await Promise.all([

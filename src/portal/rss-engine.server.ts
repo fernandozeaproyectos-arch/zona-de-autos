@@ -226,7 +226,12 @@ export async function ingestRss(
         }
       }),
     );
-    queue.sort((a, b) => relevance(b.title, b.summary) - relevance(a.title, a.summary));
+    queue.sort(
+      (a, b) =>
+        relevance(b.title, b.summary) - relevance(a.title, a.summary) ||
+        (Date.parse(b.published) || 0) - (Date.parse(a.published) || 0) ||
+        a.url.localeCompare(b.url),
+    );
     for (const item of queue) {
       if (Date.now() > deadline || summary.published >= capacity) break;
       try {

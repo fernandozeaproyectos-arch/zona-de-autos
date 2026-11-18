@@ -4,7 +4,13 @@ import { getArticles } from "@/portal/functions";
 import { Carousel, NewsCards, Newsletter } from "@/portal/news";
 import { headMeta } from "@/portal/model";
 const options = (page: number) =>
-  queryOptions({ queryKey: ["news", page], queryFn: () => getArticles({ data: { page } }) });
+  queryOptions({
+    queryKey: ["news", page],
+    queryFn: () => getArticles({ data: { page } }),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: "always",
+  });
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>) => ({
     page: Math.max(1, Math.min(10000, Number(s["page"]) || 1)),
@@ -24,7 +30,7 @@ function Home() {
   const { data } = useSuspenseQuery(options(page));
   return (
     <>
-      {page === 1 && <Carousel articles={data.articles} />}
+      {page === 1 && <Carousel key={data.articles[0]?.id} articles={data.articles} />}
       <div className="page">
         <div className="section-h">
           <h2>Últimas noticias</h2>
