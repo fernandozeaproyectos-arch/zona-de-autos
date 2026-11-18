@@ -1,0 +1,33 @@
+{
+  "retrieved_on_utc": "2026-11-18",
+  "archived_at_utc": "2026-11-18T01:34:18.612671+00:00",
+  "method": "Live website-fetch maxAge=0; markdown page captures, Ford footer extracted from rendered HTML",
+  "scope": "Public terms only; snapshots are evidence, not proof of applicant accreditation or an unrestricted license",
+  "entries": [
+    {
+      "file": "bmw-mexico-terms.md",
+      "source_url": "https://newsroom.bmwgroup.com/americas/es-mx/aviso-legal-mx/",
+      "sha256": "c3c9435865d3cbdd5b7d5473c122740550d512032b3a3a788bce9da140a62e15"
+    },
+    {
+      "file": "nissan-mexico-terms.md",
+      "source_url": "https://mexico.nissannews.com/es-MX/es-tos",
+      "sha256": "b01659bc48480c665556edaacee8903f035803951937784638d5f69cbf5a456e"
+    },
+    {
+      "file": "stellantis-terms.md",
+      "source_url": "https://media.stellantisnorthamerica.com/page.do?file=legal",
+      "sha256": "dc5cf41fb40a85fbd2d7741248be27116d01631db03e8e027696d463846df1cf"
+    },
+    {
+      "file": "ford-mexico-terms.md",
+      "source_url": "https://www.fromtheroad.ford.com/mx/es/terms-and-conditions.html",
+      "sha256": "1056ba18d5f64ae9382fb56bf2e489e3cfd8a8e2752fa6d55ca75190e10cff86"
+    },
+    {
+      "file": "ford-editorial-notice.txt",
+      "source_url": "https://media.ford.com/content/fordmedia/fna/mx/es.html",
+      "sha256": "85f5eab932fbf72bd84736ddaa24be55bae22719d4cec77272ebcd0fc73bd404"
+    }
+  ]
+}

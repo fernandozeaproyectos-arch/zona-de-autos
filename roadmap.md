@@ -1,4 +1,6 @@
 # Replacement import
+- [x] Research official manufacturer Mexico sources and archive live terms in operations/evidence/2026-11-18; preserve job 1 and exclude Motorpasión/restricted photos.
+- [ ] Complete manufacturer-source validation and activation — waiting on proof of accreditation or written permission covering Zona de Autos and identified images; then validate feed/extraction, publish a valid note and verify an enabled scheduled run (authorized up to 12 credits).
 - [ ] Complete authorized RSS 24/7 activation — blocked on regional sources with verified republication rights (including covers/media); existing managed job 1 runs */30 but production ingestion reports disabled, and operations health rejects the available token.
 - [x] Fix missing browser Cloud connection configuration and verify news navigation.
 - [x] Replace old application and assets with ZIP experience.
