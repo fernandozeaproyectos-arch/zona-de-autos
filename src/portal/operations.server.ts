@@ -84,10 +84,11 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 11,
+      version: 12,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
+      rssCronTracing: true,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,
       newsEngine: scheduledSettings.NEWS_RSS_ENABLED === "true" ? "rss" : "rss-disabled",

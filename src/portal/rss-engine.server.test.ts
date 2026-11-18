@@ -313,3 +313,20 @@ it("publishes up to five complete stories per half-hour, respecting publications
     expect(inserted[0].url).toBe("https://source.example/story-5");
   }
 });
+
+it("traces lock acquisition and release even when catalog lookup fails", async () => {
+  const { createRssTrace } = await import("./rss-trace.server");
+  const records: Array<Record<string, unknown>> = [];
+  const trace = createRssTrace(undefined, (line) => records.push(JSON.parse(line)));
+  const { db } = fakeDb({ fail: true });
+  await expect(ingestRss(db, settings, now, { trace })).rejects.toThrow("sources_unavailable");
+  expect(records).toContainEqual(
+    expect.objectContaining({ event: "stage_end", stage: "lock_claim" }),
+  );
+  expect(records).toContainEqual(
+    expect.objectContaining({ event: "stage_end", stage: "source_catalog" }),
+  );
+  expect(records).toContainEqual(
+    expect.objectContaining({ event: "stage_end", stage: "lock_release" }),
+  );
+});

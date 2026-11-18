@@ -1,3 +1,4 @@
+import type { RssTrace, RssStage } from "./rss-trace.server";
 import { createHash } from "node:crypto";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -107,8 +108,11 @@ export async function ingestRss(
   db: SupabaseClient<Database>,
   settings: Record<string, string | undefined> = process.env,
   now = new Date(),
-  options: { sourceIds?: number[]; maxPublications?: number } = {},
+  options: { sourceIds?: number[]; maxPublications?: number; trace?: RssTrace } = {},
 ) {
+  const trace = options.trace;
+  const step = <T>(stage: RssStage, task: () => PromiseLike<T>, sourceId?: number): Promise<T> =>
+    trace ? trace.step(stage, task, sourceId) : Promise.resolve(task());
   const summary = {
     pipeline: "narrative-glossary-v2",
     failures: [] as Array<{ sourceId: number; stage: string; code: string }>,
@@ -129,7 +133,9 @@ export async function ingestRss(
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
   if (!hosts.length) throw new Error("rss_source_allowlist_required");
-  const { data: lock, error: lockError } = await db.rpc("claim_portal_ingestion");
+  const { data: lock, error: lockError } = await step("lock_claim", () =>
+    db.rpc("claim_portal_ingestion"),
+  );
   if (lockError) throw new Error("lock_unavailable");
   if (!lock) return { ...summary, skipped: "busy" };
   const started = Date.now();
@@ -137,20 +143,22 @@ export async function ingestRss(
   const windowStart = Math.floor(now.getTime() / 1800000) * 1800000;
   const windowEnd = windowStart + 1800000;
   try {
-    const { count: alreadyPublished, error: countError } = await db
-      .from("articles")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "published")
-      .like("guid", "rss-editorial-v1:%")
-      .gte("fetched_at", Math.floor(windowStart / 1000))
-      .lt("fetched_at", Math.floor(windowEnd / 1000));
+    const { count: alreadyPublished, error: countError } = await step("edition_count", () =>
+      db
+        .from("articles")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published")
+        .like("guid", "rss-editorial-v1:%")
+        .gte("fetched_at", Math.floor(windowStart / 1000))
+        .lt("fetched_at", Math.floor(windowEnd / 1000)),
+    );
     if (countError || alreadyPublished === null) throw new Error("edition_count_unavailable");
     const capacity = Math.min(options.maxPublications ?? 5, Math.max(0, 5 - alreadyPublished));
     if (!capacity) return { ...summary, skipped: "edition_full" };
     const sourceQuery = db.from("sources").select("*");
     const { data: sources, error } = options.sourceIds?.length
-      ? await sourceQuery.in("id", options.sourceIds)
-      : await sourceQuery.eq("active", 1);
+      ? await step("source_catalog", () => sourceQuery.in("id", options.sourceIds!))
+      : await step("source_catalog", () => sourceQuery.eq("active", 1));
     if (error) throw new Error("sources_unavailable");
     const queue: Array<
       ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }
@@ -158,13 +166,14 @@ export async function ingestRss(
     const pending = rotateRssSources(sources || [], Math.floor(windowStart / 1800000));
     const inspectSource = async (source: (typeof pending)[number]) => {
       summary.sourcesAttempted++;
+      const endSource = trace?.begin("feed_scan", { sourceId: source.id });
       try {
         const host = new URL(source.url).hostname;
         if (!hosts.includes(host)) {
           summary.rejected++;
           return;
         }
-        let feed = await sourceFetch(source.url);
+        let feed = await step("feed_fetch", () => sourceFetch(source.url), source.id);
         let entries: ReturnType<typeof feedEntries>;
         const body = feed.body.toString("utf8");
         if (/<!doctype html|<html[\s>]/i.test(body)) {
@@ -173,7 +182,7 @@ export async function ingestRss(
           let found: ReturnType<typeof feedEntries> | undefined;
           for (const link of links) {
             try {
-              feed = await sourceFetch(link);
+              feed = await step("feed_fetch", () => sourceFetch(link), source.id);
               const candidate = feedEntries(feed.body.toString("utf8"));
               if (candidate.length) {
                 found = candidate;
@@ -207,6 +216,7 @@ export async function ingestRss(
           }
         }
       } catch (error) {
+        endSource?.(error);
         summary.errors++;
         if (summary.failures.length < 50)
           summary.failures.push({
@@ -214,6 +224,8 @@ export async function ingestRss(
             stage: "feed",
             code: rssFailureCode(error),
           });
+      } finally {
+        endSource?.();
       }
     };
     // Bound concurrent network work while giving the entire catalog a chance.
@@ -234,25 +246,28 @@ export async function ingestRss(
     );
     for (const item of queue) {
       if (Date.now() > deadline || summary.published >= capacity) break;
+      const endArticle = trace?.begin("article_process", { sourceId: item.source_id });
       try {
         const url = canonicalSourceUrl(item["url"]),
           hash = createHash("sha256").update(url).digest("hex");
-        const { data: existing, error: queryError } = await db
-          .from("articles")
-          .select("id")
-          .eq("url_hash", hash)
-          .limit(1);
+        const { data: existing, error: queryError } = await step("article_dedup", () =>
+          db.from("articles").select("id").eq("url_hash", hash).limit(1),
+        );
         if (queryError) throw new Error("dedup_unavailable");
         if (existing?.length) {
           summary.duplicates++;
           continue;
         }
-        const page = await sourceFetch(url);
+        const page = await step("article_fetch", () => sourceFetch(url), item.source_id);
         if (!/text\/html/i.test(page.contentType)) {
           summary.rejected++;
           continue;
         }
-        const story = extractStory(page.body.toString("utf8"), url);
+        const story = await step(
+          "article_extract",
+          async () => extractStory(page.body.toString("utf8"), url),
+          item.source_id,
+        );
         story.paragraphs = cleanNarrativeParagraphs(story.paragraphs);
         const imageCandidates = [
           ...new Set(
@@ -277,22 +292,25 @@ export async function ingestRss(
           summary.rejectReasons[reason] = (summary.rejectReasons[reason] || 0) + 1;
           continue;
         }
-        const { data: titleMatch, error: titleError } = await db
-          .from("articles")
-          .select("id")
-          .eq("title_orig", story.title)
-          .limit(1);
+        const { data: titleMatch, error: titleError } = await step("title_dedup", () =>
+          db.from("articles").select("id").eq("title_orig", story.title).limit(1),
+        );
         if (titleError) throw new Error("dedup_unavailable");
         if (titleMatch?.length) {
           summary.duplicates++;
           continue;
         }
-        const draft = composeNarrative({
-          title: story.title,
-          paragraphs: story.paragraphs,
-          sourceName: item.source_name,
-          url,
-        });
+        const draft = await step(
+          "compose",
+          async () =>
+            composeNarrative({
+              title: story.title,
+              paragraphs: story.paragraphs,
+              sourceName: item.source_name,
+              url,
+            }),
+          item.source_id,
+        );
         if (!draft) {
           summary.rejected++;
           summary.rejectReasons["editorial_insufficient_material"] =
@@ -300,11 +318,9 @@ export async function ingestRss(
           continue;
         }
         const editorialGuid = `rss-editorial-v1:${createHash("sha256").update(draft.fingerprint).digest("hex")}`;
-        const { data: sameFacts, error: factsError } = await db
-          .from("articles")
-          .select("id")
-          .eq("guid", editorialGuid)
-          .limit(1);
+        const { data: sameFacts, error: factsError } = await step("facts_dedup", () =>
+          db.from("articles").select("id").eq("guid", editorialGuid).limit(1),
+        );
         if (factsError) throw new Error("dedup_unavailable");
         if (sameFacts?.length) {
           summary.duplicates++;
@@ -314,7 +330,11 @@ export async function ingestRss(
         for (const candidate of imageCandidates.slice(0, 4)) {
           if (Date.now() > deadline) break;
           try {
-            const cover = await sourceFetch(candidate, 10_000_000);
+            const cover = await step(
+              "cover_fetch",
+              () => sourceFetch(candidate, 10_000_000),
+              item.source_id,
+            );
             if (/^image\/(jpeg|png|webp)/i.test(cover.contentType) && cover.body.length >= 15000) {
               coverUrl = candidate;
               break;
@@ -330,7 +350,7 @@ export async function ingestRss(
           continue;
         }
         // Only include media explicitly embedded in the original article; no stock substitutions.
-        const media = [];
+        const media: typeof story.media = [];
         for (const asset of story.media.filter((asset) => asset.url !== coverUrl)) {
           if (Date.now() > deadline) {
             summary.media_omitted++;
@@ -338,7 +358,11 @@ export async function ingestRss(
           }
           if (asset.type === "image") {
             try {
-              const result = await sourceFetch(asset.url, 10_000_000);
+              const result = await step(
+                "media_fetch",
+                () => sourceFetch(asset.url, 10_000_000),
+                item.source_id,
+              );
               if (
                 !/^image\/(jpeg|png|webp)/i.test(result.contentType) ||
                 result.body.length < 15000
@@ -358,37 +382,43 @@ export async function ingestRss(
           summary.skipped = "window_changed";
           break;
         }
-        const { error: insertError } = await db.from("articles").insert({
-          source_id: item["source_id"],
-          guid: editorialGuid,
-          url,
-          url_hash: hash,
-          title_orig: story.title,
-          title_es: draft.title,
-          summary_es: draft.summary,
-          body_es: JSON.stringify({
-            version: 1,
-            paragraphs: draft.paragraphs,
-            media,
-            editorial: {
-              version: draft.templateVersion,
-              method: draft.method,
-              evidence: draft.evidence,
-              facts: draft.facts,
-              source_guid: item["guid"] || url,
-            },
-          }),
-          image_path: coverUrl,
-          image_url: coverUrl,
-          status: "published",
-          published_at: Math.floor(date / 1000),
-          fetched_at: Math.floor(publicationTime / 1000),
-        });
+        const { error: insertError } = await step(
+          "article_insert",
+          () =>
+            db.from("articles").insert({
+              source_id: item["source_id"],
+              guid: editorialGuid,
+              url,
+              url_hash: hash,
+              title_orig: story.title,
+              title_es: draft.title,
+              summary_es: draft.summary,
+              body_es: JSON.stringify({
+                version: 1,
+                paragraphs: draft.paragraphs,
+                media,
+                editorial: {
+                  version: draft.templateVersion,
+                  method: draft.method,
+                  evidence: draft.evidence,
+                  facts: draft.facts,
+                  source_guid: item["guid"] || url,
+                },
+              }),
+              image_path: coverUrl,
+              image_url: coverUrl,
+              status: "published",
+              published_at: Math.floor(date / 1000),
+              fetched_at: Math.floor(publicationTime / 1000),
+            }),
+          item.source_id,
+        );
         if (insertError) {
           if (insertError.code === "23505") summary.duplicates++;
           else throw new Error("insert_failed");
         } else summary.published++;
       } catch (error) {
+        endArticle?.(error);
         summary.errors++;
         if (summary.failures.length < 50)
           summary.failures.push({
@@ -396,11 +426,13 @@ export async function ingestRss(
             stage: "article",
             code: rssFailureCode(error),
           });
+      } finally {
+        endArticle?.();
       }
     }
     return summary;
   } finally {
-    const { error } = await db.rpc("release_portal_ingestion");
+    const { error } = await step("lock_release", () => db.rpc("release_portal_ingestion"));
     if (error) throw new Error("lock_release_failed");
   }
 }
