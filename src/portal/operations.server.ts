@@ -1,3 +1,4 @@
+import { rssLookbackDays } from "./rss-dates.ts";
 import { rssIntervalMinutes, rssCronExpression } from "./rss-cadence.ts";
 import { scheduledRssSettings, scheduledRssSourceFocus } from "./rss-schedule.server.ts";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -85,12 +86,13 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 15,
+      version: 16,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssCronTracing: true,
       rssCandidateRotation: true,
+      rssLookbackDays,
       rssSourceFocus: scheduledRssSourceFocus,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,

@@ -1,5 +1,9 @@
 # RSS: México primero
 
+## Noticias de hace unos días: versión 16
+
+La selección vigente admite noticias originales de los últimos siete días. Se conserva la fecha real de publicación local y la fecha de origen por separado. Véase [reglas, pruebas y despliegue](docs/RSS-NOTICIAS-ULTIMA-SEMANA.md). Los cron y validaciones de versiones anteriores se conservan debajo como historial.
+
 ## Activación permanente autorizada: versión 10
 
 18/11/2026 16:10–16:20 UTC: revisión de rechazos con muestras reales. El extractor lee bien título, texto y fecha en Autos Actual, Autodesign y Renault; AMDA publica páginas de listado/PDF y se rechaza correctamente. Rechazos de fecha correctos (notas de más de 72 h). Falsos rechazos corregidos en `relevance`: marcas sin palabra genérica de vehículo (p. ej. «Mazda MX-5 … llega a México»), la palabra «podría» en el cuerpo (ahora las exclusiones solo aplican al titular), «automotores», «sedán», «Sudamérica». Extractos sin región entran a la cola con prioridad baja; el cuerpo completo sigue exigiendo México/Latinoamérica. Filtro de 72 h antes de descargar y máximo 15 descargas de artículos por ejecución. Nuevas fuentes activas: 149 Auto Test (autotest.com.ar/feed/) y 150 Parabrisas (parabrisas.perfil.com/feed); permisos de texto e imagen de estas dos no verificados individualmente. Cron 1 y segundo plano sin cambios.
@@ -36,7 +40,7 @@ La versión actual usa redacción narrativa por reglas en `rss-narrative.ts`, ad
 
 - Cron `*/30 * * * *`: cada 30 minutos, las 24 horas, todos los días (48 oportunidades diarias), sin franja horaria. Se conserva `America/Bogota` para las referencias de fecha.
 - Solo fuentes activas y hosts aprobados en `NEWS_RSS_ALLOWED_HOSTS`; primero México, después Latinoamérica. Lanzamientos, eventos, tecnología, industria e información relevante del mercado. Excluye rumores y artículos sin relación regional explícita.
-- Lee el RSS para descubrir URLs y descarga el artículo HTML completo. Solo acepta español, encabezado, portada descargable, cuatro párrafos sustanciales, al menos 1.200 caracteres, fecha real de las últimas 72 horas y cierre completo. Rechaza extractos, paywalls y marcadores de truncamiento.
+- Lee el RSS para descubrir URLs y descarga el artículo HTML completo. Solo acepta español, encabezado, portada descargable, cuatro párrafos sustanciales, al menos 1.200 caracteres, fecha original real de los últimos siete días y cierre completo. Rechaza extractos, paywalls y marcadores de truncamiento.
 - Limpia el artículo completo y redacta por párrafos con el glosario contextual automotriz, protegiendo citas, nombres y cifras. No usa IA, traducciones ni APIs de redacción. No recorta oraciones ni crea resúmenes en listas. No exige cuatro datos técnicos: también admite narrativa de eventos e industria. Los permisos de fotos y videos siguen siendo independientes.
 - Hasta cinco notas RSS válidas por ventana fija de 30 minutos, contando las ya publicadas bajo el bloqueo existente. No rellena el cupo con notas deficientes. Bloqueo de ejecuciones simultáneas y deduplicación por URL canónica, título original y huella de hechos o cuerpo de origen; nunca modifica artículos existentes.
 - Recupera imágenes adicionales y videos incluidos en el propio `<article>`/`articleBody`. Imágenes comprobadas por MIME/tamaño; videos directos HTML5 y embeds YouTube/Vimeo permitidos. No elude restricciones ni extrae videos de reproductores privados. El reproductor externo se carga solo al pulsar. Los carruseles mantienen el encuadre completo de las imágenes.

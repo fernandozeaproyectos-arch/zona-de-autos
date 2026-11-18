@@ -1,3 +1,4 @@
+import { sourcePublicationTime, sourceDateRejection } from "./rss-dates";
 import { planRssCandidates } from "./rss-candidates";
 import { rssPublicationWindow } from "./rss-cadence";
 import type { RssTrace, RssStage } from "./rss-trace.server";
@@ -58,7 +59,7 @@ export function feedEntries(xml: string) {
           .map((value) => publicMediaUrl(value, string(link)))
           .filter((value): value is string => Boolean(value)),
         guid: string(item["guid"] || item["id"]),
-        published: string(item["pubDate"] || item["published"] || item["updated"]),
+        published: string(item["pubDate"] || item["published"] || item["dc:date"]),
         summary: string(
           item["description"] || item["summary"] || item["content:encoded"] || item["content"],
         ),
@@ -210,15 +211,14 @@ export async function ingestRss(
             summary.rejected++;
             continue;
           }
-          const feedDate = Date.parse(item["published"]);
-          if (
-            Number.isFinite(feedDate) &&
-            (feedDate > now.getTime() + 300000 || feedDate < now.getTime() - 72 * 3600000)
-          ) {
-            // Same 72h rule applied later; skipping here avoids fetching stale articles.
+          const feedDate = sourcePublicationTime(item.published);
+          const feedDateRejection = Number.isFinite(feedDate)
+            ? sourceDateRejection(feedDate, now.getTime())
+            : null;
+          if (feedDateRejection) {
             summary.rejected++;
-            summary.rejectReasons["invalid_date"] =
-              (summary.rejectReasons["invalid_date"] || 0) + 1;
+            summary.rejectReasons[feedDateRejection] =
+              (summary.rejectReasons[feedDateRejection] || 0) + 1;
             continue;
           }
           if (feedPriority(item["title"], item["summary"]) > 0)
@@ -307,16 +307,12 @@ export async function ingestRss(
           ),
         ];
         if (!story.image) story.image = imageCandidates[0] || null;
-        const date = Date.parse(item["published"] || story.published);
+        const date = sourcePublicationTime(item.published, story.published);
         const invalidStory = validateStory(story);
-        if (
-          invalidStory ||
-          !Number.isFinite(date) ||
-          date > now.getTime() + 300000 ||
-          date < now.getTime() - 72 * 3600000
-        ) {
+        const dateRejection = sourceDateRejection(date, now.getTime());
+        if (invalidStory || dateRejection) {
           summary.rejected++;
-          const reason = invalidStory || "invalid_date";
+          const reason = invalidStory || dateRejection!;
           summary.rejectReasons[reason] = (summary.rejectReasons[reason] || 0) + 1;
           continue;
         }

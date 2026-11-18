@@ -389,3 +389,38 @@ it("reaches a valid story in the next edition after fifteen earlier candidates w
   expect(nextResult.published).toBe(1);
   expect(next.insert.mock.calls[0]?.[0].url).toBe(valid.url);
 });
+
+it("publishes a five-day-old source article with today's portal date while preserving the original", async () => {
+  const sourceDate = new Date(now.getTime() - 5 * 86400000);
+  const { db, insert } = fakeDb();
+  vi.mocked(sourceFetch).mockImplementation(async (url) => {
+    if (url.endsWith("/rss"))
+      return {
+        body: Buffer.from(
+          `<rss><channel><item><title>Nueva camioneta llega a México</title><link>https://source.example/recent</link><pubDate>${sourceDate.toUTCString()}</pubDate></item></channel></rss>`,
+        ),
+        contentType: "application/rss+xml",
+      };
+    if (url.endsWith(".jpg")) return { body: Buffer.alloc(20000), contentType: "image/jpeg" };
+    const text =
+      "La nueva camioneta llega a México después de su presentación oficial. El fabricante ha comunicado las características del vehículo para el mercado mexicano y detalla su equipamiento. La información del lanzamiento describe los cambios de la carrocería y las opciones de la nueva generación sin introducir datos que no figuran en el comunicado original de la marca.";
+    return {
+      body: Buffer.from(
+        `<html lang="es"><head><meta property="og:image" content="https://source.example/cover.jpg"></head><body><h1>Nueva camioneta llega a México</h1><article>${Array.from({ length: 4 }, (_, i) => `<p>Detalle ${i + 1}. ${text}</p>`).join("")}</article></body></html>`,
+      ),
+      contentType: "text/html",
+    };
+  });
+  const result = await ingestRss(db, settings, now, { maxPublications: 1 });
+  expect(result.published).toBe(1);
+  const row = insert.mock.calls[0]?.[0];
+  expect(row.published_at).toBe(Math.floor(sourceDate.getTime() / 1000));
+  expect(row.fetched_at).toBeGreaterThanOrEqual(Math.floor(now.getTime() / 1000));
+  expect(row.fetched_at).toBeLessThan(Math.floor(now.getTime() / 1000) + 5);
+});
+it("does not pass an Atom modification timestamp off as a publication date", () => {
+  const entries = feedEntries(
+    '<feed><entry><title>Nueva camioneta llega a México</title><link href="https://source.example/car"/><updated>2026-11-18T12:00:00Z</updated></entry></feed>',
+  );
+  expect(entries[0]?.published).toBe("");
+});
