@@ -150,49 +150,15 @@ async function boundedBody(response: Response, maximum: number): Promise<Buffer>
   }
   return Buffer.concat(chunks);
 }
-async function validateWorkerDns(host: string): Promise<void> {
-  if (/^\d+(?:\.\d+){3}$/.test(host)) {
-    if (!publicIpv4(host)) throw new Error("private_source_rejected");
-    return;
-  }
-  let last: unknown;
-  for (const resolver of ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]) {
-    try {
-      const url = new URL(resolver);
-      url.searchParams.set("name", host);
-      url.searchParams.set("type", "A");
-      const response = await fetch(url.href, {
-        headers: { Accept: "application/dns-json" },
-        redirect: "error",
-        signal: AbortSignal.timeout(4000),
-      });
-      if (!response.ok) throw new Error("dns_unavailable");
-      const data = JSON.parse((await boundedBody(response, 131072)).toString("utf8")) as {
-        Status?: number;
-        Answer?: Array<{ type: number; data: string }>;
-      };
-      const addresses = (data.Answer || [])
-        .filter((item) => item.type === 1)
-        .map((item) => item.data);
-      if (addresses.some((address) => !publicIpv4(address)))
-        throw new Error("private_source_rejected");
-      if (data.Status !== 0 || !addresses.length) throw new Error("dns_unavailable");
-      return;
-    } catch (error) {
-      if (error instanceof Error && error.message === "private_source_rejected") throw error;
-      last = error;
-    }
-  }
-  void last;
-  throw new Error("dns_unavailable");
-}
 async function workerSourceFetch(
   value: string,
   maximum: number,
   redirects: number,
 ): Promise<{ body: Buffer; contentType: string }> {
   const url = sourceUrl(value);
-  await validateWorkerDns(url.hostname);
+  // Workers' own fetch is the supported public-Internet transport and resolver.
+  // Keep URL checks/redirect validation here; do not depend on external DoH services.
+  // Node deployments continue using DNS validation and a pinned public socket above.
   const signal = AbortSignal.timeout(10000);
   try {
     const response = await fetch(url.href, {

@@ -1,0 +1,356 @@
+{
+  "registeredAt": "2026-11-18T04:35:50.775Z",
+  "verifiedFeeds": false,
+  "sources": [
+    {
+      "catalogId": 1,
+      "sourceId": 108,
+      "name": "Motorpasión México",
+      "url": "https://www.motorpasion.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 2,
+      "sourceId": 109,
+      "name": "Autocosmos México",
+      "url": "https://noticias.autocosmos.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 3,
+      "sourceId": 110,
+      "name": "Autología",
+      "url": "https://autologia.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 4,
+      "sourceId": 111,
+      "name": "Autodinámico",
+      "url": "https://autodinamico.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 5,
+      "sourceId": 112,
+      "name": "Autos Actual",
+      "url": "https://autosactual.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 6,
+      "sourceId": 113,
+      "name": "Autoexplora",
+      "url": "https://autoexplora.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 7,
+      "sourceId": 114,
+      "name": "Auto Bild México",
+      "url": "https://www.autobild.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 8,
+      "sourceId": 115,
+      "name": "Auto Moto",
+      "url": "https://automoto.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 9,
+      "sourceId": 116,
+      "name": "Autos y Más",
+      "url": "https://autosymas.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 10,
+      "sourceId": 117,
+      "name": "Al Volante",
+      "url": "https://alvolante.info/",
+      "active": 0
+    },
+    {
+      "catalogId": 11,
+      "sourceId": 118,
+      "name": "Atracción 360",
+      "url": "https://www.atraccion360.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 12,
+      "sourceId": 119,
+      "name": "El Universal — Autopistas",
+      "url": "https://www.eluniversal.com.mx/autopistas/",
+      "active": 0
+    },
+    {
+      "catalogId": 13,
+      "sourceId": 120,
+      "name": "Milenio — Autos",
+      "url": "https://www.milenio.com/autos",
+      "active": 0
+    },
+    {
+      "catalogId": 14,
+      "sourceId": 121,
+      "name": "El Economista",
+      "url": "https://www.eleconomista.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 15,
+      "sourceId": 122,
+      "name": "Expansión",
+      "url": "https://expansion.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 16,
+      "sourceId": 123,
+      "name": "AMDA",
+      "url": "https://www.amda.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 17,
+      "sourceId": 124,
+      "name": "AMIA",
+      "url": "https://www.amia.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 18,
+      "sourceId": 125,
+      "name": "Industria Nacional de Autopartes",
+      "url": "https://ina.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 19,
+      "sourceId": 126,
+      "name": "Autodesign",
+      "url": "https://autodesign.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 20,
+      "sourceId": 127,
+      "name": "INEGI — industria automotriz",
+      "url": "https://www.inegi.org.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 21,
+      "sourceId": 107,
+      "name": "Renault México",
+      "url": "https://prensa.ren-mex.com/prensa/feed/",
+      "active": 0
+    },
+    {
+      "catalogId": 22,
+      "sourceId": 128,
+      "name": "Nissan México — newsroom",
+      "url": "https://mexico.nissannews.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 23,
+      "sourceId": 129,
+      "name": "General Motors México — prensa",
+      "url": "https://pressroom.gm.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 24,
+      "sourceId": 130,
+      "name": "Toyota México",
+      "url": "https://www.toyota.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 25,
+      "sourceId": 131,
+      "name": "Ford México — From the Road",
+      "url": "https://www.fromtheroad.ford.com/mx/es/home",
+      "active": 0
+    },
+    {
+      "catalogId": 26,
+      "sourceId": 132,
+      "name": "BMW Group México — newsroom",
+      "url": "https://newsroom.bmwgroup.com/americas/es-mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 27,
+      "sourceId": 133,
+      "name": "Honda México",
+      "url": "https://www.honda.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 28,
+      "sourceId": 134,
+      "name": "Kia México",
+      "url": "https://www.kia.com/mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 29,
+      "sourceId": 135,
+      "name": "Mazda México",
+      "url": "https://www.mazda.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 30,
+      "sourceId": 136,
+      "name": "Volkswagen México",
+      "url": "https://www.vw.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 31,
+      "sourceId": 137,
+      "name": "Audi México",
+      "url": "https://www.audi.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 32,
+      "sourceId": 138,
+      "name": "Mercedes-Benz México",
+      "url": "https://www.mercedes-benz.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 33,
+      "sourceId": 139,
+      "name": "Hyundai México",
+      "url": "https://www.hyundai.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 34,
+      "sourceId": 140,
+      "name": "Suzuki México",
+      "url": "https://www.suzuki.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 35,
+      "sourceId": 141,
+      "name": "BYD México",
+      "url": "https://www.byd.com/mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 36,
+      "sourceId": 142,
+      "name": "GWM México",
+      "url": "https://www.gwm.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 37,
+      "sourceId": 143,
+      "name": "JAC México",
+      "url": "https://jac.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 38,
+      "sourceId": 144,
+      "name": "MG Motor México",
+      "url": "https://www.mgmotor.com.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 39,
+      "sourceId": 145,
+      "name": "Chirey México",
+      "url": "https://www.chirey.mx/",
+      "active": 0
+    },
+    {
+      "catalogId": 40,
+      "sourceId": 146,
+      "name": "Geely México",
+      "url": "https://www.geelymexico.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 41,
+      "sourceId": 147,
+      "name": "Autocosmos Argentina",
+      "url": "https://noticias.autocosmos.com.ar/",
+      "active": 0
+    },
+    {
+      "catalogId": 42,
+      "sourceId": 148,
+      "name": "Motor1 Argentina",
+      "url": "https://ar.motor1.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 43,
+      "sourceId": 149,
+      "name": "Auto Test",
+      "url": "https://autotest.com.ar/",
+      "active": 0
+    },
+    {
+      "catalogId": 44,
+      "sourceId": 150,
+      "name": "Parabrisas",
+      "url": "https://parabrisas.perfil.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 45,
+      "sourceId": 151,
+      "name": "Autocosmos Colombia",
+      "url": "https://noticias.autocosmos.com.co/",
+      "active": 0
+    },
+    {
+      "catalogId": 46,
+      "sourceId": 152,
+      "name": "El Carro Colombiano",
+      "url": "https://www.elcarrocolombiano.com/",
+      "active": 0
+    },
+    {
+      "catalogId": 47,
+      "sourceId": 153,
+      "name": "Revista Motor",
+      "url": "https://www.motor.com.co/",
+      "active": 0
+    },
+    {
+      "catalogId": 48,
+      "sourceId": 154,
+      "name": "Autocosmos Chile",
+      "url": "https://noticias.autocosmos.cl/",
+      "active": 0
+    },
+    {
+      "catalogId": 49,
+      "sourceId": 155,
+      "name": "Autocosmos Perú",
+      "url": "https://noticias.autocosmos.com.pe/",
+      "active": 0
+    },
+    {
+      "catalogId": 50,
+      "sourceId": 156,
+      "name": "Stellantis Argentina — media",
+      "url": "https://www.media.stellantis.com/ar-es/",
+      "active": 0
+    }
+  ]
+}

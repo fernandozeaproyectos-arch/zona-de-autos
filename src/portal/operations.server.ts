@@ -82,7 +82,8 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 8,
+      version: 9,
+      rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssComposer: "narrative-glossary-v2",
@@ -114,7 +115,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       input["enableForThisRun"] !== true ||
       !Array.isArray(ids) ||
       ids.length < 1 ||
-      ids.length > 10 ||
+      ids.length > 50 ||
       ids.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) ||
       new Set(ids).size !== ids.length ||
       typeof limit !== "number" ||
@@ -126,7 +127,7 @@ export async function handleOperations(request: Request, settings: Settings): Pr
       )
     )
       return json(400, {
-        error: "RSS requires explicit enableForThisRun=true, 1–10 unique sourceIds and limit 1–5",
+        error: "RSS requires explicit enableForThisRun=true, 1–50 unique sourceIds and limit 1–5",
       });
     try {
       const { runRssFromOperations } = await import("./rss-operations.server.ts");

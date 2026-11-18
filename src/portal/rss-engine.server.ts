@@ -4,7 +4,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { cleanNarrativeParagraphs, composeNarrative } from "./rss-narrative";
 import { sourceFetch } from "./rss-fetch.server";
-import { extractStory, publicMediaUrl, relevance, validateStory } from "./rss-content";
+import {
+  discoverFeedLinks,
+  extractStory,
+  publicMediaUrl,
+  relevance,
+  validateStory,
+} from "./rss-content";
 const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
 const object = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" ? (v as Record<string, unknown>) : {};
@@ -112,6 +118,8 @@ export async function ingestRss(
     rejected: 0,
     errors: 0,
     sources: 0,
+    sourcesRequested: options.sourceIds?.length ?? 0,
+    sourcesAttempted: 0,
     media_omitted: 0,
     skipped: "",
   };
@@ -147,21 +155,45 @@ export async function ingestRss(
     const queue: Array<
       ReturnType<typeof feedEntries>[number] & { source_id: number; source_name: string }
     > = [];
-    for (const source of rotateRssSources(sources || [], Math.floor(windowStart / 1800000))) {
-      if (Date.now() > deadline) break;
+    const pending = rotateRssSources(sources || [], Math.floor(windowStart / 1800000));
+    const inspectSource = async (source: (typeof pending)[number]) => {
+      summary.sourcesAttempted++;
       try {
         const host = new URL(source.url).hostname;
         if (!hosts.includes(host)) {
           summary.rejected++;
-          continue;
+          return;
         }
-        const feed = await sourceFetch(source.url);
+        let feed = await sourceFetch(source.url);
+        let entries: ReturnType<typeof feedEntries>;
+        const body = feed.body.toString("utf8");
+        if (/<!doctype html|<html[\s>]/i.test(body)) {
+          const links = discoverFeedLinks(body, source.url);
+          if (!links.length) throw new Error("source_feed_not_advertised");
+          let found: ReturnType<typeof feedEntries> | undefined;
+          for (const link of links) {
+            try {
+              feed = await sourceFetch(link);
+              const candidate = feedEntries(feed.body.toString("utf8"));
+              if (candidate.length) {
+                found = candidate;
+                break;
+              }
+            } catch {
+              /* Try the next explicitly advertised feed. */
+            }
+          }
+          if (!found) throw new Error("source_feed_unavailable");
+          entries = found;
+        } else entries = feedEntries(body);
+        if (!entries.length) throw new Error("source_feed_empty");
         summary.sources++;
-        for (const item of feedEntries(feed.body.toString("utf8"))) {
+        for (const item of entries) {
           const target = new URL(item["url"]);
           if (
             target.protocol !== "https:" ||
-            (target.hostname !== host && !hosts.includes(target.hostname))
+            (target.hostname.replace(/^www\./, "") !== host.replace(/^www\./, "") &&
+              !hosts.includes(target.hostname))
           ) {
             summary.rejected++;
             continue;
@@ -176,14 +208,24 @@ export async function ingestRss(
         }
       } catch (error) {
         summary.errors++;
-        if (summary.failures.length < 10)
+        if (summary.failures.length < 50)
           summary.failures.push({
             sourceId: source.id,
             stage: "feed",
             code: rssFailureCode(error),
           });
       }
-    }
+    };
+    // Bound concurrent network work while giving the entire catalog a chance.
+    let nextSource = 0;
+    await Promise.all(
+      Array.from({ length: Math.min(6, pending.length) }, async () => {
+        while (nextSource < pending.length && Date.now() < deadline) {
+          const source = pending[nextSource++];
+          if (source) await inspectSource(source);
+        }
+      }),
+    );
     queue.sort((a, b) => relevance(b.title, b.summary) - relevance(a.title, a.summary));
     for (const item of queue) {
       if (Date.now() > deadline || summary.published >= capacity) break;
@@ -343,7 +385,7 @@ export async function ingestRss(
         } else summary.published++;
       } catch (error) {
         summary.errors++;
-        if (summary.failures.length < 10)
+        if (summary.failures.length < 50)
           summary.failures.push({
             sourceId: item.source_id,
             stage: "article",

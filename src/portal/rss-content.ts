@@ -172,3 +172,23 @@ export function validateStory(story: ReturnType<typeof extractStory>): string | 
   if (!relevance(story.title, story.paragraphs.join(" "))) return "outside_editorial_scope";
   return null;
 }
+
+/** Only explicit publisher-advertised RSS/Atom links, never guessed paths. */
+export function discoverFeedLinks(html: string, base: string): string[] {
+  const host = new URL(base).hostname.replace(/^www\./, "");
+  return [
+    ...new Set(
+      walk(parse(html), (node) => node.nodeName === "link")
+        .filter(
+          (node) =>
+            attr(node, "rel").toLowerCase().split(/\s+/).includes("alternate") &&
+            /^(application\/(rss\+xml|atom\+xml))$/i.test(attr(node, "type")),
+        )
+        .map((node) => publicMediaUrl(attr(node, "href"), base))
+        .filter(
+          (url): url is string =>
+            Boolean(url) && new URL(url!).hostname.replace(/^www\./, "") === host,
+        ),
+    ),
+  ].slice(0, 3);
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractStory, validateStory, relevance, embedUrl } from "./rss-content";
+import { discoverFeedLinks, extractStory, validateStory, relevance, embedUrl } from "./rss-content";
 import { articleMedia } from "./article-media";
 import { paragraphs } from "./model";
 export const sourceParagraphs = Array.from(
@@ -67,4 +67,21 @@ it("prefers Elementor's actual post content over unrelated main-page material", 
     )
     .replace("</article>", "</div></main>");
   expect(extractStory(html, "https://source.example/noticia").paragraphs).toEqual(sourceParagraphs);
+});
+
+describe("publisher feed discovery", () => {
+  it("finds relative RSS and Atom links, ignores cross-host and unsafe URLs", () => {
+    expect(
+      discoverFeedLinks(
+        `<html><head>
+      <link rel="alternate" type="application/rss+xml" href="/feed/">
+      <link rel="alternate" type="application/atom+xml" href="https://www.source.example/atom">
+      <link rel="alternate" type="application/rss+xml" href="https://other.example/feed">
+      <link rel="alternate" type="application/rss+xml" href="http://source.example/feed">
+      <link rel="alternate" type="text/html" href="/noticias">
+    </head></html>`,
+        "https://source.example/",
+      ),
+    ).toEqual(["https://source.example/feed/", "https://www.source.example/atom"]);
+  });
 });

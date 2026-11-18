@@ -227,3 +227,55 @@ it("reports only safe source failure categories without credential-bearing messa
     "source_unavailable",
   );
 });
+
+it("attempts all 50 selected sources with bounded concurrent fetching and complete diagnostics", async () => {
+  const { db, sourceIn, insert } = fakeDb();
+  const sources = Array.from({ length: 50 }, (_, index) => ({
+    id: index + 1,
+    name: `Source ${index + 1}`,
+    url: `https://source.example/feed/${index + 1}`,
+  }));
+  sourceIn.mockResolvedValue({ data: sources, error: null });
+  let concurrent = 0,
+    peak = 0;
+  vi.mocked(sourceFetch).mockImplementation(async () => {
+    concurrent++;
+    peak = Math.max(peak, concurrent);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    concurrent--;
+    throw new Error("source_http_404");
+  });
+  const result = await ingestRss(db, settings, now, {
+    sourceIds: sources.map((s) => s.id),
+    maxPublications: 1,
+  });
+  expect(result.sourcesRequested).toBe(50);
+  expect(result.sourcesAttempted).toBe(50);
+  expect(result.failures).toHaveLength(50);
+  expect(peak).toBeLessThanOrEqual(6);
+  expect(insert).not.toHaveBeenCalled();
+});
+
+it("discovers an advertised feed before deduplicating articles", async () => {
+  const { db, insert } = fakeDb({ duplicate: true });
+  vi.mocked(sourceFetch).mockImplementation(async (url) =>
+    url.endsWith("/rss")
+      ? {
+          body: Buffer.from(
+            '<html><head><link rel="alternate" type="application/rss+xml" href="/actual-feed"></head></html>',
+          ),
+          contentType: "text/html",
+        }
+      : {
+          body: Buffer.from(
+            "<rss><channel><item><title>Nueva camioneta llega a México</title><link>https://source.example/car</link></item></channel></rss>",
+          ),
+          contentType: "application/rss+xml",
+        },
+  );
+  const result = await ingestRss(db, settings, now);
+  expect(result.sources).toBe(1);
+  expect(result.duplicates).toBe(1);
+  expect(sourceFetch).toHaveBeenCalledWith("https://source.example/actual-feed");
+  expect(insert).not.toHaveBeenCalled();
+});
