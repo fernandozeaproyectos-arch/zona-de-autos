@@ -1,16 +1,13 @@
 // Server-only deployment policy. Activation explicitly authorized by the owner.
 // Cron authentication and ingestion locking remain mandatory in the calling route.
 export const scheduledRssMaxPublications = 5;
-export const scheduledRssSourceIds = [111, 112, 122, 123, 124, 126, 107, 149, 150];
+export const scheduledRssSourceIds = [111, 112, 126, 149, 150];
+export const scheduledRssSourceFocus = "automotive-blogs-mexico-first";
 const verifiedHosts = [
   "autodinamico.mx",
   "autosactual.mx",
   "www.autosactual.mx",
-  "expansion.mx",
-  "www.amda.mx",
-  "www.amia.com.mx",
   "autodesign.mx",
-  "prensa.ren-mex.com",
   "autotest.com.ar",
   "parabrisas.perfil.com",
 ];

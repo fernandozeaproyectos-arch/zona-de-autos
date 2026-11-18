@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-18T17:48:39.381Z",
+  "sources": [
+    {
+      "sourceId": 111,
+      "name": "Autodinámico",
+      "active": 1,
+      "changed": false
+    },
+    {
+      "sourceId": 112,
+      "name": "Autos Actual",
+      "active": 1,
+      "changed": false
+    },
+    {
+      "sourceId": 122,
+      "name": "Expansión",
+      "active": 0,
+      "changed": true
+    },
+    {
+      "sourceId": 123,
+      "name": "AMDA",
+      "active": 0,
+      "changed": true
+    },
+    {
+      "sourceId": 124,
+      "name": "AMIA",
+      "active": 0,
+      "changed": true
+    },
+    {
+      "sourceId": 126,
+      "name": "Autodesign",
+      "active": 1,
+      "changed": false
+    },
+    {
+      "sourceId": 107,
+      "name": "Renault México",
+      "active": 0,
+      "changed": true
+    },
+    {
+      "sourceId": 149,
+      "name": "Auto Test",
+      "active": 1,
+      "changed": false
+    },
+    {
+      "sourceId": 150,
+      "name": "Parabrisas",
+      "active": 1,
+      "changed": false
+    }
+  ],
+  "articlesModified": false,
+  "cronModified": false,
+  "requiresDeploymentVersion": 13
+}

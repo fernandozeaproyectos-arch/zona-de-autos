@@ -1,4 +1,4 @@
-import { scheduledRssSettings } from "./rss-schedule.server.ts";
+import { scheduledRssSettings, scheduledRssSourceFocus } from "./rss-schedule.server.ts";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { rssFetchTransport } from "./rss-fetch.server.ts";
 import { backendFetch } from "./backend-fetch.server.ts";
@@ -84,11 +84,12 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 12,
+      version: 13,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssCronTracing: true,
+      rssSourceFocus: scheduledRssSourceFocus,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,
       newsEngine: scheduledSettings.NEWS_RSS_ENABLED === "true" ? "rss" : "rss-disabled",
