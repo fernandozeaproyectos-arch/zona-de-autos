@@ -1,0 +1,236 @@
+{
+  "pipeline": "narrative-glossary-v2",
+  "failures": [
+    {
+      "sourceId": 130,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 135,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 133,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 129,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 137,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 136,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 138,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 127,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 139,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 140,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 143,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 142,
+      "stage": "feed",
+      "code": "source_http_526"
+    },
+    {
+      "sourceId": 108,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 109,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 145,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 110,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 144,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 115,
+      "stage": "feed",
+      "code": "source_http_530"
+    },
+    {
+      "sourceId": 121,
+      "stage": "feed",
+      "code": "source_feed_unavailable"
+    },
+    {
+      "sourceId": 119,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 116,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 118,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 120,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 125,
+      "stage": "feed",
+      "code": "source_feed_unavailable"
+    },
+    {
+      "sourceId": 134,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 131,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 128,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 148,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 149,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 150,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 132,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 147,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 146,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 153,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 151,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 154,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 155,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 156,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 117,
+      "stage": "feed",
+      "code": "source_http_403"
+    },
+    {
+      "sourceId": 113,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 141,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 152,
+      "stage": "feed",
+      "code": "source_feed_not_advertised"
+    },
+    {
+      "sourceId": 114,
+      "stage": "feed",
+      "code": "source_timeout"
+    }
+  ],
+  "rejectReasons": {
+    "outside_editorial_scope": 69,
+    "incomplete_body": 4,
+    "missing_title_or_cover": 1
+  },
+  "published": 1,
+  "duplicates": 0,
+  "rejected": 74,
+  "errors": 43,
+  "sources": 7,
+  "sourcesRequested": 50,
+  "sourcesAttempted": 50,
+  "media_omitted": 3,
+  "skipped": "",
+  "trigger": "operations-rss-run",
+  "configurationPersisted": false
+}
