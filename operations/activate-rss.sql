@@ -15,8 +15,6 @@ CREATE OR REPLACE FUNCTION public.dispatch_zona_rss() RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE origin text; token text; request_id bigint;
 BEGIN
-  IF (now() AT TIME ZONE 'America/Bogota')::time < time '08:00'
-     OR (now() AT TIME ZONE 'America/Bogota')::time >= time '20:01' THEN RETURN NULL; END IF;
   SELECT decrypted_secret INTO STRICT origin FROM vault.decrypted_secrets WHERE name='zona_rss_origin';
   SELECT decrypted_secret INTO STRICT token FROM vault.decrypted_secrets WHERE name='zona_rss_cron_token';
   IF origin <> 'https://zonadeautos.com' OR length(token)<32 THEN RAISE EXCEPTION 'Invalid RSS configuration'; END IF;

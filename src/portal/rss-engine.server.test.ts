@@ -13,33 +13,34 @@ function fakeDb({ busy = false, duplicate = false, fail = false } = {}) {
     .mockImplementation((name: string) =>
       Promise.resolve({ data: name === "claim_portal_ingestion" ? !busy : null, error: null }),
     );
-  const from = vi
-    .fn()
-    .mockImplementation((table: string) => ({
-      select: () => ({
-        eq: () =>
-          table === "sources"
-            ? Promise.resolve({
-                data: [{ id: 1, url: "https://source.example/rss" }],
-                error: fail ? {} : null,
-              })
-            : { limit: () => Promise.resolve({ data: duplicate ? [{ id: 9 }] : [], error: null }) },
-      }),
-      insert,
-    }));
+  const from = vi.fn().mockImplementation((table: string) => ({
+    select: () => ({
+      eq: () =>
+        table === "sources"
+          ? Promise.resolve({
+              data: [{ id: 1, url: "https://source.example/rss" }],
+              error: fail ? {} : null,
+            })
+          : { limit: () => Promise.resolve({ data: duplicate ? [{ id: 9 }] : [], error: null }) },
+    }),
+    insert,
+  }));
   return { db: { from, rpc } as unknown as SupabaseClient<Database>, rpc, from, insert };
 }
 beforeEach(() => vi.clearAllMocks());
 describe("scheduled RSS safety", () => {
-  it("does not contact sources or database while disabled or outside hours", async () => {
+  it("does not contact sources or database while disabled", async () => {
     const { db, from } = fakeDb();
     expect((await ingestRss(db, {}, now)).skipped).toBe("disabled");
-    expect(await ingestRss(db, settings, new Date("2026-11-17T10:00:00Z"))).toHaveProperty(
-      "skipped",
-      "outside_window",
-    );
     expect(from).not.toHaveBeenCalled();
     expect(sourceFetch).not.toHaveBeenCalled();
+  });
+  it("runs overnight, before 08:00 and after 20:00 without a time-window skip", async () => {
+    for (const date of ["2026-11-18T05:00:00Z", "2026-11-18T10:00:00Z", "2026-11-18T02:00:00Z"]) {
+      const { db, rpc } = fakeDb({ busy: true });
+      expect((await ingestRss(db, settings, new Date(date))).skipped).toBe("busy");
+      expect(rpc).toHaveBeenCalledWith("claim_portal_ingestion");
+    }
   });
   it("requires approved feed hosts and prevents simultaneous runs", async () => {
     const { db, rpc } = fakeDb({ busy: true });

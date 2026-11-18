@@ -3,7 +3,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { sourceFetch } from "./rss-fetch.server";
-import { extractStory, relevance, validateStory, withinRssWindow } from "./rss-content";
+import { extractStory, relevance, validateStory } from "./rss-content";
 const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
 const object = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" ? (v as Record<string, unknown>) : {};
@@ -63,7 +63,6 @@ export async function ingestRss(
     skipped: "",
   };
   if (settings["NEWS_RSS_ENABLED"] !== "true") return { ...summary, skipped: "disabled" };
-  if (!withinRssWindow(now)) return { ...summary, skipped: "outside_window" };
   const hosts = (settings["NEWS_RSS_ALLOWED_HOSTS"] || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -175,23 +174,21 @@ export async function ingestRss(
           media.push(asset);
         }
         const lead = story.paragraphs.find((p) => p.length > 80)!;
-        const { error: insertError } = await db
-          .from("articles")
-          .insert({
-            source_id: item["source_id"],
-            guid: item["guid"] || url,
-            url,
-            url_hash: hash,
-            title_orig: story.title,
-            title_es: story.title,
-            summary_es: lead,
-            body_es: JSON.stringify({ version: 1, paragraphs: story.paragraphs, media }),
-            image_path: story.image,
-            image_url: story.image,
-            status: "published",
-            published_at: Math.floor(date / 1000),
-            fetched_at: Math.floor(now.getTime() / 1000),
-          });
+        const { error: insertError } = await db.from("articles").insert({
+          source_id: item["source_id"],
+          guid: item["guid"] || url,
+          url,
+          url_hash: hash,
+          title_orig: story.title,
+          title_es: story.title,
+          summary_es: lead,
+          body_es: JSON.stringify({ version: 1, paragraphs: story.paragraphs, media }),
+          image_path: story.image,
+          image_url: story.image,
+          status: "published",
+          published_at: Math.floor(date / 1000),
+          fetched_at: Math.floor(now.getTime() / 1000),
+        });
         if (insertError) {
           if (insertError.code === "23505") summary.duplicates++;
           else throw new Error("insert_failed");

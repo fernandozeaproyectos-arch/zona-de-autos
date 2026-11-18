@@ -93,7 +93,12 @@ export async function handleOperations(request: Request, settings: Settings): Pr
         settings["NEWS_RSS_ENABLED"] === "true" &&
         Boolean(settings["NEWS_RSS_ALLOWED_HOSTS"]?.split(",").some((host) => host.trim())),
       schedulerStatus: "not_observed",
-      schedule: { intervalMinutes: 30, start: "08:00", end: "20:00", timeZone: "America/Bogota" },
+      schedule: {
+        intervalMinutes: 30,
+        cron: "*/30 * * * *",
+        mode: "24x7",
+        timeZone: "America/Bogota",
+      },
       tables,
       actions,
     });
