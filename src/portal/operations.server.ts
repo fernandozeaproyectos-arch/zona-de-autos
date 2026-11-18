@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { rssFetchTransport } from "./rss-fetch.server.ts";
 import { backendFetch } from "./backend-fetch.server.ts";
 
 type Settings = Record<string, string | undefined>;
@@ -81,7 +82,8 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 7,
+      version: 8,
+      rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,

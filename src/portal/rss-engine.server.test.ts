@@ -3,7 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 vi.mock("./rss-fetch.server", () => ({ sourceFetch: vi.fn() }));
 import { sourceFetch } from "./rss-fetch.server";
-import { feedEntries, ingestRss, canonicalSourceUrl, rotateRssSources } from "./rss-engine.server";
+import {
+  feedEntries,
+  ingestRss,
+  canonicalSourceUrl,
+  rssFailureCode,
+  rotateRssSources,
+} from "./rss-engine.server";
 const settings = { NEWS_RSS_ENABLED: "true", NEWS_RSS_ALLOWED_HOSTS: "source.example" };
 const now = new Date("2026-11-17T14:00:00Z");
 function fakeDb({
@@ -25,12 +31,10 @@ function fakeDb({
     gte: () => headQuery,
     lt: () => Promise.resolve({ count: publishedCount, error: null }),
   };
-  const sourceIn = vi
-    .fn()
-    .mockResolvedValue({
-      data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
-      error: null,
-    });
+  const sourceIn = vi.fn().mockResolvedValue({
+    data: [{ id: 1, name: "Fuente de prueba", url: "https://source.example/rss" }],
+    error: null,
+  });
   const from = vi.fn().mockImplementation((table: string) => ({
     select: (_columns: string, options?: { head?: boolean }) =>
       options?.head
@@ -212,4 +216,14 @@ describe("scheduled RSS safety", () => {
       "https://source.example/Case?edition=MX",
     );
   });
+});
+
+it("reports only safe source failure categories without credential-bearing messages", () => {
+  expect(rssFailureCode(new Error("source_http_403"))).toBe("source_http_403");
+  expect(rssFailureCode(new Error("[unenv] dns.lookup is not implemented"))).toBe(
+    "runtime_unsupported",
+  );
+  expect(rssFailureCode(new Error("secret-value https://internal.example/private"))).toBe(
+    "source_unavailable",
+  );
 });

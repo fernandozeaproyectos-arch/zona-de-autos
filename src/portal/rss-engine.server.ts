@@ -83,6 +83,20 @@ export function canonicalSourceUrl(value: string) {
     if (/^utm_|^(fbclid|gclid)$/.test(key)) url.searchParams.delete(key);
   return url.href;
 }
+export function rssFailureCode(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (
+    /^(source_[a-z_]+(?:_[0-9]{3})?|dns_[a-z_]+|private_source_rejected|invalid_feed|dedup_unavailable|insert_failed)$/.test(
+      message,
+    )
+  )
+    return message;
+  if (/not implemented|not supported|unref/i.test(message)) return "runtime_unsupported";
+  const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+  if (["ENOTFOUND", "EAI_AGAIN"].includes(code)) return "dns_failure";
+  if (/TLS|SSL|CERT/.test(code)) return "tls_failure";
+  return "source_unavailable";
+}
 export async function ingestRss(
   db: SupabaseClient<Database>,
   settings: Record<string, string | undefined> = process.env,
@@ -91,6 +105,8 @@ export async function ingestRss(
 ) {
   const summary = {
     pipeline: "narrative-glossary-v2",
+    failures: [] as Array<{ sourceId: number; stage: string; code: string }>,
+    rejectReasons: {} as Record<string, number>,
     published: 0,
     duplicates: 0,
     rejected: 0,
@@ -152,9 +168,20 @@ export async function ingestRss(
           }
           if (relevance(item["title"], item["summary"]) > 0)
             queue.push({ ...item, source_id: source.id, source_name: source.name });
+          else {
+            summary.rejected++;
+            summary.rejectReasons["outside_editorial_scope"] =
+              (summary.rejectReasons["outside_editorial_scope"] || 0) + 1;
+          }
         }
-      } catch {
+      } catch (error) {
         summary.errors++;
+        if (summary.failures.length < 10)
+          summary.failures.push({
+            sourceId: source.id,
+            stage: "feed",
+            code: rssFailureCode(error),
+          });
       }
     }
     queue.sort((a, b) => relevance(b.title, b.summary) - relevance(a.title, a.summary));
@@ -191,13 +218,16 @@ export async function ingestRss(
         ];
         if (!story.image) story.image = imageCandidates[0] || null;
         const date = Date.parse(item["published"] || story.published);
+        const invalidStory = validateStory(story);
         if (
-          validateStory(story) ||
+          invalidStory ||
           !Number.isFinite(date) ||
           date > now.getTime() + 300000 ||
           date < now.getTime() - 72 * 3600000
         ) {
           summary.rejected++;
+          const reason = invalidStory || "invalid_date";
+          summary.rejectReasons[reason] = (summary.rejectReasons[reason] || 0) + 1;
           continue;
         }
         const { data: titleMatch, error: titleError } = await db
@@ -218,6 +248,8 @@ export async function ingestRss(
         });
         if (!draft) {
           summary.rejected++;
+          summary.rejectReasons["editorial_insufficient_material"] =
+            (summary.rejectReasons["editorial_insufficient_material"] || 0) + 1;
           continue;
         }
         const editorialGuid = `rss-editorial-v1:${createHash("sha256").update(draft.fingerprint).digest("hex")}`;
@@ -246,6 +278,8 @@ export async function ingestRss(
         }
         if (!coverUrl) {
           summary.rejected++;
+          summary.rejectReasons["cover_unavailable"] =
+            (summary.rejectReasons["cover_unavailable"] || 0) + 1;
           continue;
         }
         // Only include media explicitly embedded in the original article; no stock substitutions.
@@ -307,8 +341,14 @@ export async function ingestRss(
           if (insertError.code === "23505") summary.duplicates++;
           else throw new Error("insert_failed");
         } else summary.published++;
-      } catch {
+      } catch (error) {
         summary.errors++;
+        if (summary.failures.length < 10)
+          summary.failures.push({
+            sourceId: item.source_id,
+            stage: "article",
+            code: rssFailureCode(error),
+          });
       }
     }
     return summary;

@@ -64,7 +64,7 @@ export function extractStory(html: string, url: string) {
   const region =
     walk(doc, (n) => attr(n, "itemprop") === "articleBody")[0] ||
     walk(doc, (n) =>
-      /(?:^|\s)(?:article-body|article_body|article-content|story-body|articulo-contenido|contenido-articulo|cuerpo-texto|entry-content|post-content)(?:\s|$)/.test(
+      /(?:^|\s)(?:article-body|article_body|article-content|story-body|articulo-contenido|contenido-articulo|cuerpo-texto|entry-content|post-content|elementor-widget-theme-post-content)(?:\s|$)/.test(
         attr(n, "class"),
       ),
     )[0] ||

@@ -58,3 +58,13 @@ it("extracts article-specific containers without taking unrelated navigation or 
     );
   expect(extractStory(html, "https://source.example/noticia").paragraphs).toEqual(sourceParagraphs);
 });
+
+it("prefers Elementor's actual post content over unrelated main-page material", () => {
+  const html = storyHtml
+    .replace(
+      "<article>",
+      '<main><p>Material ajeno a la noticia principal que no debe publicarse como parte del artículo.</p><div class="elementor-widget-theme-post-content">',
+    )
+    .replace("</article>", "</div></main>");
+  expect(extractStory(html, "https://source.example/noticia").paragraphs).toEqual(sourceParagraphs);
+});

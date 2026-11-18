@@ -1,0 +1,28 @@
+{
+  "execution": "real RSS worker through authenticated operations connector",
+  "server_version": 7,
+  "first_run": {
+    "sourceIds": [
+      107
+    ],
+    "published": 0,
+    "errors": 1,
+    "sources": 0,
+    "trigger": "operations-rss-run"
+  },
+  "second_run": {
+    "sourceIds": [
+      102,
+      103,
+      104,
+      107
+    ],
+    "published": 0,
+    "errors": 4,
+    "sources": 0,
+    "trigger": "operations-rss-run"
+  },
+  "manual_fallback_used": false,
+  "new_articles_published": 0,
+  "limitation": "Version 7 responses contained counters only, not the underlying exception. Node DNS/socket implementation was incompatible with the configured Cloudflare target; corrected in source for version 8. A live version 8 run is still required."
+}

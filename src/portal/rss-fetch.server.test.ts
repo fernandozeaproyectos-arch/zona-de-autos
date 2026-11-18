@@ -45,3 +45,94 @@ describe("RSS network boundary", () => {
     expect(request).not.toHaveBeenCalled();
   });
 });
+
+describe("Cloudflare Workers outbound transport", () => {
+  const publicAnswer = () =>
+    Response.json({ Status: 0, Answer: [{ type: 1, data: "93.184.215.14" }] });
+  it("uses Web fetch and DNS-over-HTTPS without calling unsupported Node socket APIs", async () => {
+    vi.stubGlobal("WebSocketPair", class {});
+    const web = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes("dns-query")
+        ? publicAnswer()
+        : new Response("<rss><channel/></rss>", {
+            headers: { "content-type": "application/rss+xml" },
+          }),
+    );
+    vi.stubGlobal("fetch", web);
+    try {
+      const result = await sourceFetch("https://source.example/feed");
+      expect(result.body.toString()).toContain("<rss>");
+      expect(result.contentType).toBe("application/rss+xml");
+      expect(request).not.toHaveBeenCalled();
+      expect(lookup).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("rejects private DNS and revalidates redirect destinations before fetching", async () => {
+    vi.stubGlobal("WebSocketPair", class {});
+    const web = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.hostname === "cloudflare-dns.com")
+        return Response.json({
+          Status: 0,
+          Answer: [
+            {
+              type: 1,
+              data:
+                url.searchParams.get("name") === "private.example" ? "10.0.0.1" : "93.184.215.14",
+            },
+          ],
+        });
+      return new Response(null, {
+        status: 302,
+        headers: { location: "https://private.example/secret" },
+      });
+    });
+    vi.stubGlobal("fetch", web);
+    try {
+      await expect(sourceFetch("https://source.example/feed")).rejects.toThrow(
+        "private_source_rejected",
+      );
+      expect(
+        web.mock.calls.some((call) => String(call[0]).startsWith("https://private.example")),
+      ).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("bounds decompressed bodies and reports real source HTTP failures", async () => {
+    vi.stubGlobal("WebSocketPair", class {});
+    const web = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes("dns-query") ? publicAnswer() : new Response("123456789"),
+    );
+    vi.stubGlobal("fetch", web);
+    try {
+      await expect(sourceFetch("https://source.example/feed", 4)).rejects.toThrow(
+        "source_too_large",
+      );
+      web.mockImplementation(async (input: RequestInfo | URL) =>
+        String(input).includes("dns-query")
+          ? publicAnswer()
+          : new Response("Forbidden", { status: 403 }),
+      );
+      await expect(sourceFetch("https://source.example/feed")).rejects.toThrow("source_http_403");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("fails closed if both DNS resolvers are unavailable", async () => {
+    vi.stubGlobal("WebSocketPair", class {});
+    const web = vi.fn(async (_input: RequestInfo | URL) => new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", web);
+    try {
+      await expect(sourceFetch("https://source.example/feed")).rejects.toThrow("dns_unavailable");
+      expect(web).toHaveBeenCalledTimes(2);
+      expect(
+        web.mock.calls.every((call) => /cloudflare-dns.com|dns.google/.test(String(call[0]))),
+      ).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
