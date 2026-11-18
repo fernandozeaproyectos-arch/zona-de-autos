@@ -2,7 +2,9 @@
 
 ## Estado real
 
-Código preparado; cron NO activado ni verificado en producción. La sincronización de Git no activa el motor: `NEWS_RSS_ENABLED` debe valer exactamente `true`. No se han modificado artículos ni fuentes de producción.
+Verificación del 18 de noviembre de 2026: existe un cron administrado activo, ID `1`, nombre `zona-rss-every-30-minutes`, calendario `*/30 * * * *`, destino `/api/public/ingest`, cuerpo `{}`. Se observaron llamadas programadas HTTP 200 a las 00:30:08 y 01:00:08 UTC. Esto demuestra despacho, NO publicación operativa: la llamada autenticada manual de las 01:28 UTC devolvió `published:0`, `sources:0`, `skipped:"disabled"`. Las tres fuentes españolas siguen desactivadas; no se modificaron artículos ni fuentes. `NEWS_RSS_ENABLED` debe valer exactamente `true` para habilitar el motor.
+
+Bloqueos comprobados: Motorpasión México responde con su feed (redirección a `feedburner.xml`), pero [sus condiciones](https://weblogs.webedia.es/condiciones-uso.html) permiten reproducción solo no comercial y excluyen algunas fotos y videos. No se aprobó como fuente para publicación automática íntegra con portada/medios sin confirmar esos derechos. El health de `/api/cloud-operations` rechazó el token disponible con HTTP 401; no se verificaron sus indicadores de configuración. Las 14 pruebas del motor, contenido y límites de red pasaron.
 
 ## Comportamiento
 
@@ -22,9 +24,9 @@ Estos filtros reducen fallos, pero no demuestran la veracidad de cada afirmació
 1. Verificar en vivo feeds mexicanos/latinoamericanos autorizados, su licencia y extracción de artículos de muestra. No se han dado por verificados feeds externos desde esta sesión: la red devolvió 403 al intentar consultar Motorpasión México. Las fuentes españolas antiguas no bastan para este enfoque.
 2. Configurar las URLs comprobadas como fuentes activas en Lovable Cloud y sus hosts exactos (incluidos los de los artículos si difieren) en `NEWS_RSS_ALLOWED_HOSTS`, separados por comas. No se insertan fuentes propuestas sin validarlas.
 3. Publicar el código revisado. Mantener `NEWS_RSS_ENABLED=false` inicialmente. Mantener los secretos de servidor existentes `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `LOVABLE_CRON_SECRET`; no llevarlos al navegador ni a Git.
-4. Configurar en Vault los secretos `zona_rss_origin` y `zona_rss_cron_token`, este último igual a `LOVABLE_CRON_SECRET`, sin copiarlos al chat. Verificar disponibilidad de pg_cron, pg_net y las funciones de bloqueo ya existentes. El SQL no instala extensiones ni resetea secuencias.
+4. Inspeccionar los cron con el programador administrado. Conservar el único job existente si ya apunta a `/api/public/ingest` con autenticación administrada; actualizarlo mediante las herramientas estructuradas solo si cambia calendario, destino o cuerpo. No configurar cron HTTP mediante SQL ni modificar Vault: la autenticación corresponde al helper generado y al programador administrado.
 5. Con autorización para escribir noticias de producción: activar `NEWS_RSS_ENABLED=true`, ejecutar una llamada autenticada a `POST /api/public/ingest` en cualquier horario y comprobar artículos, duplicados, atribución, portadas y carruseles en la web. Esta prueba SÍ puede publicar hasta cinco noticias.
-6. Ejecutar `operations/activate-rss.sql` una sola vez; reemplaza los trabajos antiguos de la misma ruta y crea el cron de 30 minutos. No se ejecuta automáticamente al sincronizar Git. Desactivar también cualquier tarea externa de Codex anterior que siga publicando noticias; el SQL no tiene acceso a esos programadores externos.
+6. Mantener UN SOLO cron administrado `*/30 * * * *` hacia `/api/public/ingest` con cuerpo `{}`. No ejecutar `operations/activate-rss.sql`: es material legado, no el mecanismo admitido para cron HTTP administrado. Desactivar cualquier tarea externa de Codex anterior que siga publicando noticias; el programador local no puede verificar ni controlar esas tareas externas.
 7. Verificar el job y la respuesta HTTP de una ejecución real programada. No declarar operativo hasta comprobar ambos, y programar monitoreo de HTTP 207/503 y ausencia prolongada de notas relevantes.
 
 ## Pruebas
