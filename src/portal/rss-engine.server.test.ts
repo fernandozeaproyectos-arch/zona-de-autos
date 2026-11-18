@@ -330,3 +330,62 @@ it("traces lock acquisition and release even when catalog lookup fails", async (
     expect.objectContaining({ event: "stage_end", stage: "lock_release" }),
   );
 });
+
+it("reaches a valid story in the next edition after fifteen earlier candidates were rejected", async () => {
+  const { planRssCandidates } = await import("./rss-candidates");
+  const { rssPublicationWindow } = await import("./rss-cadence");
+  const items = Array.from({ length: 30 }, (_, id) => ({
+    id,
+    url: `https://source.example/story-${String(id).padStart(2, "0")}`,
+  }));
+  const edition = rssPublicationWindow(now.getTime()).edition;
+  const firstBatch = new Set(
+    planRssCandidates(
+      items,
+      edition,
+      () => 100,
+      (x) => x.url,
+    )
+      .slice(0, 15)
+      .map((x) => x.url),
+  );
+  const valid = planRssCandidates(
+    items,
+    edition + 1,
+    () => 100,
+    (x) => x.url,
+  )
+    .slice(0, 15)
+    .find((x) => !firstBatch.has(x.url))!;
+  expect(valid).toBeDefined();
+  const feed = `<rss><channel>${items.map((item) => `<item><title>Nueva camioneta ${item.id} llega a México</title><link>${item.url}</link><pubDate>Tue, 17 Nov 2026 13:00:00 GMT</pubDate></item>`).join("")}</channel></rss>`;
+  vi.mocked(sourceFetch).mockImplementation(async (url) => {
+    if (url.endsWith("/rss"))
+      return { body: Buffer.from(feed), contentType: "application/rss+xml" };
+    if (url.endsWith(".jpg")) return { body: Buffer.alloc(20000), contentType: "image/jpeg" };
+    if (url !== valid.url)
+      return {
+        body: Buffer.from('<html lang="es"><h1>Una noticia sin contenido suficiente</h1></html>'),
+        contentType: "text/html",
+      };
+    const paragraph =
+      "La nueva camioneta llega a México después de su presentación oficial. El fabricante ha comunicado las características del vehículo para el mercado mexicano y detalla su equipamiento. La información del lanzamiento describe los cambios de la carrocería y las opciones de la nueva generación sin introducir datos que no figuran en el comunicado original de la marca.";
+    return {
+      body: Buffer.from(
+        `<html lang="es"><head><meta property="og:image" content="https://source.example/cover.jpg"></head><body><h1>Nueva camioneta llega a México</h1><article>${Array.from({ length: 4 }, (_, i) => `<p>Detalle ${i + 1}. ${paragraph}</p>`).join("")}</article></body></html>`,
+      ),
+      contentType: "text/html",
+    };
+  });
+  const first = fakeDb();
+  const firstResult = await ingestRss(first.db, settings, now, { maxPublications: 1 });
+  expect(firstResult.published).toBe(0);
+  expect(firstResult.articleAttempts).toBe(15);
+  expect(firstResult.skipped).toBe("candidate_batch_limit");
+  const next = fakeDb();
+  const nextResult = await ingestRss(next.db, settings, new Date(now.getTime() + 300000), {
+    maxPublications: 1,
+  });
+  expect(nextResult.published).toBe(1);
+  expect(next.insert.mock.calls[0]?.[0].url).toBe(valid.url);
+});

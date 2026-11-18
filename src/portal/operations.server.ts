@@ -85,11 +85,12 @@ export async function handleOperations(request: Request, settings: Settings): Pr
   if (action === "health")
     return json(200, {
       ok: true,
-      version: 14,
+      version: 15,
       rssDnsMode: rssFetchTransport() === "cloudflare-fetch" ? "platform" : "pinned-public-ip",
       rssFetchTransport: rssFetchTransport(),
       rssRunViaConnector: true,
       rssCronTracing: true,
+      rssCandidateRotation: true,
       rssSourceFocus: scheduledRssSourceFocus,
       rssComposer: "narrative-glossary-v2",
       backendConfigured: backendReady,

@@ -1,3 +1,4 @@
+import { planRssCandidates } from "./rss-candidates";
 import { rssPublicationWindow } from "./rss-cadence";
 import type { RssTrace, RssStage } from "./rss-trace.server";
 import { createHash } from "node:crypto";
@@ -125,6 +126,8 @@ export async function ingestRss(
     sources: 0,
     sourcesRequested: options.sourceIds?.length ?? 0,
     sourcesAttempted: 0,
+    candidatesAvailable: 0,
+    articleAttempts: 0,
     media_omitted: 0,
     skipped: "",
   };
@@ -255,8 +258,15 @@ export async function ingestRss(
         (Date.parse(b.published) || 0) - (Date.parse(a.published) || 0) ||
         a.url.localeCompare(b.url),
     );
+    const candidates = planRssCandidates(
+      queue,
+      edition,
+      (item) => feedPriority(item.title, item.summary),
+      (item) => canonicalSourceUrl(item.url),
+    );
+    summary.candidatesAvailable = candidates.length;
     let articleFetches = 0;
-    for (const item of queue) {
+    for (const item of candidates) {
       if (Date.now() > deadline || summary.published >= capacity) break;
       const endArticle = trace?.begin("article_process", { sourceId: item.source_id });
       try {
@@ -270,8 +280,12 @@ export async function ingestRss(
           summary.duplicates++;
           continue;
         }
-        // Bound background work per run; remaining items are retried in later runs.
-        if (++articleFetches > 15) break;
+        // Keep bounded work, but rotate pending candidates on the next edition.
+        if (articleFetches >= 15) {
+          summary.skipped = "candidate_batch_limit";
+          break;
+        }
+        summary.articleAttempts = ++articleFetches;
         const page = await step("article_fetch", () => sourceFetch(url), item.source_id);
         if (!/text\/html/i.test(page.contentType)) {
           summary.rejected++;

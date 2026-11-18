@@ -132,6 +132,8 @@ export function createRssTrace(
         "errors",
         "sources",
         "sourcesAttempted",
+        "candidatesAvailable",
+        "articleAttempts",
         "media_omitted",
       ]
         .filter((key) => typeof value[key] === "number")
