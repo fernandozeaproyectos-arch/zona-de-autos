@@ -58,7 +58,9 @@ export default {
       }
       if (url.pathname === "/api/public/ingest" && request.method === "POST") {
         const bg = await import("./portal/rss-background.server");
-        if (bg.hasWaitUntil(ctx)) return await bg.acceptScheduledIngestion(request, ctx);
+        // Nitro's Cloudflare preset exposes ExecutionContext.waitUntil on the request.
+        const runtime = bg.hasWaitUntil(ctx) ? ctx : bg.hasWaitUntil(request) ? request : null;
+        if (runtime) return await bg.acceptScheduledIngestion(request, runtime);
       }
       if (url.pathname === "/news-sitemap.xml") {
         url.pathname = "/api/public/sitemap.xml";
