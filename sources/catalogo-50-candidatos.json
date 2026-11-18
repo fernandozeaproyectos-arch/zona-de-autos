@@ -1,0 +1,509 @@
+{
+  "catalog_version": 1,
+  "scope": "México primero; después Latinoamérica",
+  "count": 50,
+  "important": "Directorio de candidatos, no 50 feeds activos ni 50 sitios verificados. Acceso externo bloqueado por la red de esta sesión. URLs de entrada pueden requerir redirección; descubrir y probar el RSS antes de habilitar. Ningún registro de este catálogo se inserta automáticamente en producción.",
+  "sources": [
+    {
+      "id": 1,
+      "name": "Motorpasión México",
+      "site_url": "https://www.motorpasion.com.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 2,
+      "name": "Autocosmos México",
+      "site_url": "https://noticias.autocosmos.com.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 3,
+      "name": "Autología",
+      "site_url": "https://autologia.com.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 4,
+      "name": "Autodinámico",
+      "site_url": "https://autodinamico.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 5,
+      "name": "Autos Actual",
+      "site_url": "https://autosactual.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 6,
+      "name": "Autoexplora",
+      "site_url": "https://autoexplora.com/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 7,
+      "name": "Auto Bild México",
+      "site_url": "https://www.autobild.com.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 8,
+      "name": "Auto Moto",
+      "site_url": "https://automoto.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 9,
+      "name": "Autos y Más",
+      "site_url": "https://autosymas.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 10,
+      "name": "Al Volante",
+      "site_url": "https://alvolante.info/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 11,
+      "name": "Atracción 360",
+      "site_url": "https://www.atraccion360.com/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 12,
+      "name": "El Universal — Autopistas",
+      "site_url": "https://www.eluniversal.com.mx/autopistas/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 13,
+      "name": "Milenio — Autos",
+      "site_url": "https://www.milenio.com/autos",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 14,
+      "name": "El Economista",
+      "site_url": "https://www.eleconomista.com.mx/",
+      "country": "México",
+      "kind": "industria",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 15,
+      "name": "Expansión",
+      "site_url": "https://expansion.mx/",
+      "country": "México",
+      "kind": "industria",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 16,
+      "name": "AMDA",
+      "site_url": "https://www.amda.mx/",
+      "country": "México",
+      "kind": "organismo",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 17,
+      "name": "AMIA",
+      "site_url": "https://www.amia.com.mx/",
+      "country": "México",
+      "kind": "organismo",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 18,
+      "name": "Industria Nacional de Autopartes",
+      "site_url": "https://ina.com.mx/",
+      "country": "México",
+      "kind": "organismo",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 19,
+      "name": "Autodesign",
+      "site_url": "https://autodesign.mx/",
+      "country": "México",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 20,
+      "name": "INEGI — industria automotriz",
+      "site_url": "https://www.inegi.org.mx/",
+      "country": "México",
+      "kind": "organismo",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 21,
+      "name": "Renault México — prensa",
+      "site_url": "https://prensa.ren-mex.com/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": "https://prensa.ren-mex.com/prensa/feed/",
+      "status": "rss_verified_in_project_archive_not_retrieved_live_here",
+      "automatic_activation": false,
+      "evidence": "operations/evidence/2026-11-18/VALIDACION-AMPLIADA-0324.md"
+    },
+    {
+      "id": 22,
+      "name": "Nissan México — newsroom",
+      "site_url": "https://mexico.nissannews.com/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 23,
+      "name": "General Motors México — prensa",
+      "site_url": "https://pressroom.gm.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 24,
+      "name": "Toyota México",
+      "site_url": "https://www.toyota.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 25,
+      "name": "Ford México — From the Road",
+      "site_url": "https://www.fromtheroad.ford.com/mx/es/home",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 26,
+      "name": "BMW Group México — newsroom",
+      "site_url": "https://newsroom.bmwgroup.com/americas/es-mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 27,
+      "name": "Honda México",
+      "site_url": "https://www.honda.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 28,
+      "name": "Kia México",
+      "site_url": "https://www.kia.com/mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 29,
+      "name": "Mazda México",
+      "site_url": "https://www.mazda.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 30,
+      "name": "Volkswagen México",
+      "site_url": "https://www.vw.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 31,
+      "name": "Audi México",
+      "site_url": "https://www.audi.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 32,
+      "name": "Mercedes-Benz México",
+      "site_url": "https://www.mercedes-benz.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 33,
+      "name": "Hyundai México",
+      "site_url": "https://www.hyundai.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 34,
+      "name": "Suzuki México",
+      "site_url": "https://www.suzuki.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 35,
+      "name": "BYD México",
+      "site_url": "https://www.byd.com/mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 36,
+      "name": "GWM México",
+      "site_url": "https://www.gwm.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 37,
+      "name": "JAC México",
+      "site_url": "https://jac.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 38,
+      "name": "MG Motor México",
+      "site_url": "https://www.mgmotor.com.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 39,
+      "name": "Chirey México",
+      "site_url": "https://www.chirey.mx/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 40,
+      "name": "Geely México",
+      "site_url": "https://www.geelymexico.com/",
+      "country": "México",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 41,
+      "name": "Autocosmos Argentina",
+      "site_url": "https://noticias.autocosmos.com.ar/",
+      "country": "Argentina",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 42,
+      "name": "Motor1 Argentina",
+      "site_url": "https://ar.motor1.com/",
+      "country": "Argentina",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 43,
+      "name": "Auto Test",
+      "site_url": "https://autotest.com.ar/",
+      "country": "Argentina",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 44,
+      "name": "Parabrisas",
+      "site_url": "https://parabrisas.perfil.com/",
+      "country": "Argentina",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 45,
+      "name": "Autocosmos Colombia",
+      "site_url": "https://noticias.autocosmos.com.co/",
+      "country": "Colombia",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 46,
+      "name": "El Carro Colombiano",
+      "site_url": "https://www.elcarrocolombiano.com/",
+      "country": "Colombia",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 47,
+      "name": "Revista Motor",
+      "site_url": "https://www.motor.com.co/",
+      "country": "Colombia",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 48,
+      "name": "Autocosmos Chile",
+      "site_url": "https://noticias.autocosmos.cl/",
+      "country": "Chile",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 49,
+      "name": "Autocosmos Perú",
+      "site_url": "https://noticias.autocosmos.com.pe/",
+      "country": "Perú",
+      "kind": "editorial",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    },
+    {
+      "id": 50,
+      "name": "Stellantis Argentina — media",
+      "site_url": "https://www.media.stellantis.com/ar-es/",
+      "country": "Argentina",
+      "kind": "fabricante",
+      "feed_url": null,
+      "status": "candidate_not_live_verified",
+      "automatic_activation": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Infografía: cinco años de mantenimiento para Mégane E-Tech en México">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#202226"/><stop offset="1" stop-color="#070708"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/><path d="M0 760L470 0H590L120 900H0Z" fill="#33363b"/><path d="M1510 0L1100 900H1180L1600 120V0Z" fill="#ff0000"/>
+<rect x="710" y="72" width="180" height="5" rx="2" fill="#ff0000"/>
+<g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#fff">
+<text x="800" y="125" font-size="25" letter-spacing="5" fill="#c9ced6">MÉXICO · POSVENTA</text>
+<text x="800" y="225" font-size="54" font-weight="700">Mégane E-Tech</text>
+<text x="800" y="283" font-size="31" fill="#c9ced6">MANTENIMIENTO PREVENTIVO</text>
+<text x="800" y="490" font-size="178" font-weight="700">5 años</text>
+<rect x="570" y="535" width="460" height="2" fill="#55595f"/>
+<text x="800" y="600" font-size="31">Una visita anual programada</text>
+<text x="800" y="656" font-size="27" fill="#c9ced6">Beneficio anunciado por Renault México</text>
+<text x="800" y="706" font-size="26" fill="#c9ced6">También para compras desde enero de 2026</text>
+<text x="800" y="790" font-size="23">Comunicado del 17 de noviembre de 2026</text>
+<text x="800" y="846" font-size="20" fill="#c9ced6">ZONADEAUTOS.COM · INFOGRAFÍA EDITORIAL</text>
+</g></svg>

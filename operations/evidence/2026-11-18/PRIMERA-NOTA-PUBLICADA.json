@@ -1,0 +1,23 @@
+{
+  "publication_type": "single_authorized_editorial_publication_via_connector",
+  "article_id": 167,
+  "title": "Renault México anuncia cinco años de mantenimiento para Mégane E-Tech",
+  "status": "published",
+  "public_url": "https://zonadeautos.com/news/cerrando-2026-con-broche-de-oro-renault-fortalece-su-propuesta-de-valo-167",
+  "source_id": 107,
+  "source_url": "https://prensa.ren-mex.com/prensa/cerrando-2026-con-broche-de-oro-renault-fortalece-su-propuesta-de-valor-con-beneficios-en-venta-y-posventa/",
+  "source_published_at": 1794944647,
+  "evidence_archive": "RENAULT-MEXICO-MUESTRA-0324.md",
+  "source_archive_commit": "b7fa912",
+  "cover": "original SVG editorial infographic, no manufacturer photo reused",
+  "verification": {
+    "http_status": 200,
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "cover_decoded": true,
+    "paragraphs": 6,
+    "horizontal_overflow": false
+  },
+  "rss_automatic_publication_verified": false,
+  "old_articles_modified": false
+}
